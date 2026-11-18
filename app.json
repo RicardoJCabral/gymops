@@ -1,0 +1,31 @@
+{
+  "expo": {
+    "name": "GymOps",
+    "slug": "gymops",
+    "scheme": "gymops",
+    "version": "0.1.0",
+    "orientation": "default",
+    "userInterfaceStyle": "automatic",
+    "platforms": [
+      "ios",
+      "android",
+      "web"
+    ],
+    "plugins": [
+      "expo-router"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.gymops.app"
+    },
+    "android": {
+      "package": "com.gymops.app"
+    },
+    "web": {
+      "bundler": "metro"
+    }
+  }
+}
