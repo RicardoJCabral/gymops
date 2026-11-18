@@ -208,6 +208,47 @@ export type Database = {
           },
         ]
       }
+      audit_logs: {
+        Row: {
+          action: string
+          actor_user_id: string | null
+          changes: Json
+          created_at: string
+          entity_id: string | null
+          entity_type: string
+          id: string
+          organization_id: string
+        }
+        Insert: {
+          action: string
+          actor_user_id?: string | null
+          changes?: Json
+          created_at?: string
+          entity_id?: string | null
+          entity_type: string
+          id?: string
+          organization_id: string
+        }
+        Update: {
+          action?: string
+          actor_user_id?: string | null
+          changes?: Json
+          created_at?: string
+          entity_id?: string | null
+          entity_type?: string
+          id?: string
+          organization_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "audit_logs_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       gyms: {
         Row: {
           address: string | null
@@ -368,6 +409,140 @@ export type Database = {
         }
         Relationships: []
       }
+      work_order_assignments: {
+        Row: {
+          assigned_at: string
+          assigned_by: string
+          id: string
+          organization_id: string
+          user_id: string
+          work_order_id: string
+        }
+        Insert: {
+          assigned_at?: string
+          assigned_by: string
+          id?: string
+          organization_id: string
+          user_id: string
+          work_order_id: string
+        }
+        Update: {
+          assigned_at?: string
+          assigned_by?: string
+          id?: string
+          organization_id?: string
+          user_id?: string
+          work_order_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "work_order_assignments_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "work_order_assignments_work_order_id_fkey"
+            columns: ["work_order_id"]
+            isOneToOne: false
+            referencedRelation: "work_orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      work_orders: {
+        Row: {
+          asset_id: string
+          completed_at: string | null
+          created_at: string
+          created_by: string
+          description: string
+          due_at: string | null
+          gym_id: string
+          id: string
+          organization_id: string
+          planned_start_at: string | null
+          priority: Database["public"]["Enums"]["request_priority"]
+          resolution_notes: string | null
+          started_at: string | null
+          status: Database["public"]["Enums"]["work_order_status"]
+          title: string
+          updated_at: string
+          work_order_number: string
+          work_request_id: string | null
+        }
+        Insert: {
+          asset_id: string
+          completed_at?: string | null
+          created_at?: string
+          created_by: string
+          description: string
+          due_at?: string | null
+          gym_id: string
+          id?: string
+          organization_id: string
+          planned_start_at?: string | null
+          priority?: Database["public"]["Enums"]["request_priority"]
+          resolution_notes?: string | null
+          started_at?: string | null
+          status?: Database["public"]["Enums"]["work_order_status"]
+          title: string
+          updated_at?: string
+          work_order_number: string
+          work_request_id?: string | null
+        }
+        Update: {
+          asset_id?: string
+          completed_at?: string | null
+          created_at?: string
+          created_by?: string
+          description?: string
+          due_at?: string | null
+          gym_id?: string
+          id?: string
+          organization_id?: string
+          planned_start_at?: string | null
+          priority?: Database["public"]["Enums"]["request_priority"]
+          resolution_notes?: string | null
+          started_at?: string | null
+          status?: Database["public"]["Enums"]["work_order_status"]
+          title?: string
+          updated_at?: string
+          work_order_number?: string
+          work_request_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "work_orders_asset_id_fkey"
+            columns: ["asset_id"]
+            isOneToOne: false
+            referencedRelation: "assets"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "work_orders_gym_id_fkey"
+            columns: ["gym_id"]
+            isOneToOne: false
+            referencedRelation: "gyms"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "work_orders_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "work_orders_work_request_id_fkey"
+            columns: ["work_request_id"]
+            isOneToOne: false
+            referencedRelation: "work_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       work_requests: {
         Row: {
           asset_id: string | null
@@ -452,6 +627,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      assign_work_order_technician: {
+        Args: { target_user: string; target_work_order: string }
+        Returns: undefined
+      }
       can_access_gym: { Args: { gym: string; org: string }; Returns: boolean }
       complete_organization_onboarding: {
         Args: {
@@ -462,6 +641,23 @@ export type Database = {
         }
         Returns: Json
       }
+      create_work_order_from_request: {
+        Args: {
+          order_description: string
+          order_priority?: Database["public"]["Enums"]["request_priority"]
+          order_title: string
+          target_request_id: string
+        }
+        Returns: string
+      }
+      get_assignable_technicians: {
+        Args: { target_organization: string }
+        Returns: {
+          email: string
+          full_name: string
+          user_id: string
+        }[]
+      }
       has_org_role: {
         Args: {
           allowed_roles: Database["public"]["Enums"]["membership_role"][]
@@ -470,6 +666,10 @@ export type Database = {
         Returns: boolean
       }
       is_org_member: { Args: { org: string }; Returns: boolean }
+      is_work_order_assignee: {
+        Args: { target_work_order: string }
+        Returns: boolean
+      }
       next_asset_code: { Args: never; Returns: string }
       rotate_asset_qr: { Args: { target_asset_id: string }; Returns: string }
       submit_public_maintenance_request: {
@@ -481,6 +681,14 @@ export type Database = {
           requester_name?: string
         }
         Returns: string
+      }
+      transition_work_order: {
+        Args: {
+          notes?: string
+          target_status: Database["public"]["Enums"]["work_order_status"]
+          target_work_order: string
+        }
+        Returns: undefined
       }
       validate_public_qr: { Args: { public_token: string }; Returns: boolean }
     }
@@ -515,6 +723,13 @@ export type Database = {
         | "rejected"
         | "converted_to_work_order"
         | "closed"
+      work_order_status:
+        | "open"
+        | "assigned"
+        | "in_progress"
+        | "on_hold"
+        | "completed"
+        | "cancelled"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -678,6 +893,14 @@ export const Constants = {
         "rejected",
         "converted_to_work_order",
         "closed",
+      ],
+      work_order_status: [
+        "open",
+        "assigned",
+        "in_progress",
+        "on_hold",
+        "completed",
+        "cancelled",
       ],
     },
   },
