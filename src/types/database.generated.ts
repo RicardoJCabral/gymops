@@ -81,6 +81,51 @@ export type Database = {
           },
         ]
       }
+      asset_qr_codes: {
+        Row: {
+          asset_id: string
+          created_at: string
+          id: string
+          organization_id: string
+          public_token_hash: string
+          revoked_at: string | null
+          status: Database["public"]["Enums"]["record_status"]
+        }
+        Insert: {
+          asset_id: string
+          created_at?: string
+          id?: string
+          organization_id: string
+          public_token_hash: string
+          revoked_at?: string | null
+          status?: Database["public"]["Enums"]["record_status"]
+        }
+        Update: {
+          asset_id?: string
+          created_at?: string
+          id?: string
+          organization_id?: string
+          public_token_hash?: string
+          revoked_at?: string | null
+          status?: Database["public"]["Enums"]["record_status"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "asset_qr_codes_asset_id_fkey"
+            columns: ["asset_id"]
+            isOneToOne: false
+            referencedRelation: "assets"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "asset_qr_codes_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       assets: {
         Row: {
           acquisition_date: string | null
@@ -323,6 +368,85 @@ export type Database = {
         }
         Relationships: []
       }
+      work_requests: {
+        Row: {
+          asset_id: string | null
+          category: Database["public"]["Enums"]["request_category"]
+          created_at: string
+          description: string
+          gym_id: string
+          id: string
+          organization_id: string
+          priority: Database["public"]["Enums"]["request_priority"]
+          rejection_reason: string | null
+          request_number: string
+          requester_email: string | null
+          requester_name: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          source: string
+          status: Database["public"]["Enums"]["request_status"]
+        }
+        Insert: {
+          asset_id?: string | null
+          category: Database["public"]["Enums"]["request_category"]
+          created_at?: string
+          description: string
+          gym_id: string
+          id?: string
+          organization_id: string
+          priority?: Database["public"]["Enums"]["request_priority"]
+          rejection_reason?: string | null
+          request_number: string
+          requester_email?: string | null
+          requester_name?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          source?: string
+          status?: Database["public"]["Enums"]["request_status"]
+        }
+        Update: {
+          asset_id?: string | null
+          category?: Database["public"]["Enums"]["request_category"]
+          created_at?: string
+          description?: string
+          gym_id?: string
+          id?: string
+          organization_id?: string
+          priority?: Database["public"]["Enums"]["request_priority"]
+          rejection_reason?: string | null
+          request_number?: string
+          requester_email?: string | null
+          requester_name?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          source?: string
+          status?: Database["public"]["Enums"]["request_status"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "work_requests_asset_id_fkey"
+            columns: ["asset_id"]
+            isOneToOne: false
+            referencedRelation: "assets"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "work_requests_gym_id_fkey"
+            columns: ["gym_id"]
+            isOneToOne: false
+            referencedRelation: "gyms"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "work_requests_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -347,6 +471,18 @@ export type Database = {
       }
       is_org_member: { Args: { org: string }; Returns: boolean }
       next_asset_code: { Args: never; Returns: string }
+      rotate_asset_qr: { Args: { target_asset_id: string }; Returns: string }
+      submit_public_maintenance_request: {
+        Args: {
+          public_token: string
+          request_category: Database["public"]["Enums"]["request_category"]
+          request_description: string
+          requester_email?: string
+          requester_name?: string
+        }
+        Returns: string
+      }
+      validate_public_qr: { Args: { public_token: string }; Returns: boolean }
     }
     Enums: {
       asset_status:
@@ -363,6 +499,22 @@ export type Database = {
         | "staff"
         | "viewer"
       record_status: "active" | "inactive"
+      request_category:
+        | "mechanical"
+        | "electrical"
+        | "electronic"
+        | "safety"
+        | "cleaning"
+        | "facility"
+        | "other"
+      request_priority: "low" | "normal" | "high" | "urgent"
+      request_status:
+        | "new"
+        | "under_review"
+        | "approved"
+        | "rejected"
+        | "converted_to_work_order"
+        | "closed"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -509,6 +661,24 @@ export const Constants = {
         "viewer",
       ],
       record_status: ["active", "inactive"],
+      request_category: [
+        "mechanical",
+        "electrical",
+        "electronic",
+        "safety",
+        "cleaning",
+        "facility",
+        "other",
+      ],
+      request_priority: ["low", "normal", "high", "urgent"],
+      request_status: [
+        "new",
+        "under_review",
+        "approved",
+        "rejected",
+        "converted_to_work_order",
+        "closed",
+      ],
     },
   },
 } as const
