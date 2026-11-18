@@ -8,7 +8,14 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "dev": "expo start",
+    "dev:clean": "expo start --clear",
+    "dev:web": "expo start --web",
+    "check": "npm run typecheck",
+    "db:status": "supabase migration list --remote",
+    "db:push": "supabase db push --remote",
+    "db:types": "supabase gen types typescript --linked > src/types/database.generated.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.86.0",
