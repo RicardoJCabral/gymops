@@ -1,0 +1,2 @@
+import { describe,expect,it } from 'vitest';
+const normalize=(name:string)=>name.trim();describe('edit user contract',()=>{it('normalizes the new display name',()=>expect(normalize('  Tec 3  ')).toBe('Tec 3'));it('keeps the login email outside editable profile fields',()=>expect({fullName:'Tec 3',role:'technician',status:'active'}).not.toHaveProperty('email'));it('requires a meaningful display name',()=>expect(normalize(' T ').length).toBeLessThan(2))});

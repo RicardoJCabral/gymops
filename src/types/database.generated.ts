@@ -724,6 +724,21 @@ export type Database = {
         }
         Returns: undefined
       }
+      update_organization_user_profile: {
+        Args: {
+          new_full_name: string
+          new_role: Database["public"]["Enums"]["membership_role"]
+          new_status: Database["public"]["Enums"]["record_status"]
+          target_membership: string
+        }
+        Returns: {
+          email: string
+          full_name: string
+          role: Database["public"]["Enums"]["membership_role"]
+          status: Database["public"]["Enums"]["record_status"]
+          user_id: string
+        }[]
+      }
       validate_public_qr: { Args: { public_token: string }; Returns: boolean }
     }
     Enums: {
