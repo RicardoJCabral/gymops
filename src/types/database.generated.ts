@@ -632,6 +632,20 @@ export type Database = {
         Returns: undefined
       }
       can_access_gym: { Args: { gym: string; org: string }; Returns: boolean }
+      can_invite_organization_user: {
+        Args: { target_organization: string }
+        Returns: boolean
+      }
+      complete_organization_invitation: {
+        Args: {
+          invited_email: string
+          invited_full_name: string
+          invited_role: Database["public"]["Enums"]["membership_role"]
+          invited_user: string
+          target_organization: string
+        }
+        Returns: string
+      }
       complete_organization_onboarding: {
         Args: {
           gym_name: string
@@ -670,6 +684,18 @@ export type Database = {
         Args: { target_work_order: string }
         Returns: boolean
       }
+      list_organization_members: {
+        Args: never
+        Returns: {
+          email: string
+          full_name: string
+          membership_id: string
+          organization_id: string
+          role: Database["public"]["Enums"]["membership_role"]
+          status: Database["public"]["Enums"]["record_status"]
+          user_id: string
+        }[]
+      }
       next_asset_code: { Args: never; Returns: string }
       rotate_asset_qr: { Args: { target_asset_id: string }; Returns: string }
       submit_public_maintenance_request: {
@@ -687,6 +713,14 @@ export type Database = {
           notes?: string
           target_status: Database["public"]["Enums"]["work_order_status"]
           target_work_order: string
+        }
+        Returns: undefined
+      }
+      update_organization_member: {
+        Args: {
+          new_role: Database["public"]["Enums"]["membership_role"]
+          new_status: Database["public"]["Enums"]["record_status"]
+          target_membership: string
         }
         Returns: undefined
       }

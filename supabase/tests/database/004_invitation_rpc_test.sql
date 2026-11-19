@@ -1,0 +1,10 @@
+begin;select plan(8);
+select has_function('public','can_invite_organization_user',array['uuid'],'invite authorization RPC exists');
+select has_function('public','complete_organization_invitation',array['uuid','uuid','text','text','public.membership_role'],'invitation completion RPC exists');
+select function_privs_are('public','can_invite_organization_user',array['uuid'],'authenticated',array['EXECUTE'],'authenticated executes authorization RPC');
+select function_privs_are('public','complete_organization_invitation',array['uuid','uuid','text','text','public.membership_role'],'authenticated',array['EXECUTE'],'authenticated executes completion RPC');
+select function_privs_are('public','can_invite_organization_user',array['uuid'],'anon',array[]::text[],'anonymous cannot authorize invites');
+select function_privs_are('public','complete_organization_invitation',array['uuid','uuid','text','text','public.membership_role'],'anon',array[]::text[],'anonymous cannot complete invites');
+select table_privs_are('public','memberships','anon',array[]::text[],'anonymous retains no membership access');
+select policies_are('public','memberships',array['memberships_read_same_org'],'membership RLS policy remains');
+select * from finish();rollback;

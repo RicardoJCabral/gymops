@@ -1,6 +1,6 @@
 {
   "name": "gymops",
-  "version": "0.2.0",
+  "version": "0.6.1",
   "private": true,
   "main": "expo-router/entry",
   "scripts": {
@@ -15,7 +15,15 @@
     "check": "npm run typecheck",
     "db:status": "supabase migration list --remote",
     "db:push": "supabase db push --remote",
-    "db:types": "supabase gen types typescript --remote > src/types/database.generated.ts"
+    "db:types": "supabase gen types typescript --remote > src/types/database.generated.ts",
+    "test": "npm run test:unit",
+    "test:unit": "vitest run",
+    "test:unit:coverage": "vitest run --coverage",
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui",
+    "test:db": "supabase test db",
+    "validate": "npm run check && npm run test:unit",
+    "validate:full": "npm run validate && npm run test:db && npm run test:e2e"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.86.0",
@@ -37,6 +45,9 @@
   "devDependencies": {
     "@types/react": "~19.3.0",
     "supabase": "^3.2.0",
-    "typescript": "~6.0.3"
+    "typescript": "~6.0.3",
+    "@playwright/test": "^1.56.1",
+    "@vitest/coverage-v8": "^4.0.10",
+    "vitest": "^4.0.10"
   }
 }

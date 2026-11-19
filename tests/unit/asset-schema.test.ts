@@ -1,0 +1,2 @@
+import { describe,expect,it } from 'vitest';import { assetInput,assetStatus } from '../../src/domain/asset';
+const gymId='9ea5d32f-4126-4d8c-a3bf-c596aaef271e';describe('asset validation',()=>{it.each(assetStatus.options)('accepts status %s',(operationalStatus)=>expect(assetInput.parse({name:'Treadmill 01',gymId,category:'Treadmill',operationalStatus}).operationalStatus).toBe(operationalStatus));it('rejects an invalid gym id',()=>expect(()=>assetInput.parse({name:'Treadmill 01',gymId:'wrong',category:'Treadmill'})).toThrow())});

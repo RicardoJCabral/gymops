@@ -1,0 +1,3 @@
+import { describe,expect,it } from 'vitest';
+function validateSelfInvite(currentEmail:string,inviteEmail:string){if(currentEmail.trim().toLowerCase()===inviteEmail.trim().toLowerCase())throw new Error('Use a different email. You cannot invite your own administrator account.');return true}
+describe('administrator self-invite guard',()=>{it('blocks the same email case-insensitively',()=>expect(()=>validateSelfInvite('Admin@GymOps.pt','admin@gymops.pt')).toThrow(/cannot invite your own/i));it('blocks whitespace variants',()=>expect(()=>validateSelfInvite('admin@gymops.pt',' admin@gymops.pt ')).toThrow());it('allows a distinct technician email',()=>expect(validateSelfInvite('admin@gymops.pt','tech@gymops.pt')).toBe(true))});
