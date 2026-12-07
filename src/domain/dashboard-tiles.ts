@@ -31,6 +31,27 @@ export const DASHBOARD_TILE_LABELS: Record<DashboardTileId, { en: string; pt: st
   l_automation: { en: 'Automation engine', pt: 'Motor de automação' },
 };
 
+export type PlanTier = 'free' | 'premium' | 'gold';
+const PLAN_RANK: Record<PlanTier, number> = { free: 0, premium: 1, gold: 2 };
+
+/** Minimum subscription plan required to see each tile. Tiles not listed are available on every plan (free included). */
+export const DASHBOARD_TILE_MIN_PLAN: Partial<Record<DashboardTileId, PlanTier>> = {
+  m_maintenance_cost: 'premium',
+  m_preventive_compliance: 'premium',
+  m_downtime: 'premium',
+  l_reports: 'premium',
+  l_gym_comparison: 'premium',
+  l_maintenance_risk: 'premium',
+  l_automation: 'gold',
+};
+
+/** True when `orgPlan` meets or exceeds the minimum plan required for `tileId` (tiles with no entry are allowed on any plan). */
+export function planAllowsTile(orgPlan: PlanTier, tileId: DashboardTileId): boolean {
+  const required = DASHBOARD_TILE_MIN_PLAN[tileId];
+  if (!required) return true;
+  return PLAN_RANK[orgPlan] >= PLAN_RANK[required];
+}
+
 /** Reorders `items` (each carrying a stable `id`) by `order`, unlisted ids keep their relative order at the end. */
 export function sortByTileOrder<T extends { id: string }>(items: T[], order: string[]): T[] {
   const index = new Map(order.map((id, i) => [id, i]));

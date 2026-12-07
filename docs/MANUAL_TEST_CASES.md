@@ -683,6 +683,37 @@ Four related features delivered together: (1) dashboard tile reordering, (2) per
 - **Steps**: Open `marketing/index.html` in a browser.
 - **Expected result**: The hero section (below the "Try it free" / "See features" buttons) shows a rounded illustration (dumbbell, gear and wrench motif in the GymOps brand colors), making the page feel more polished/appealing. The illustration renders crisply at any window width (it's an inline vector graphic, not a bitmap).
 
+## v0.30 — Polish/bugfix pass: background hero image, hourly rate fix, branded WR template, subscription gating
+
+### MK-3 — Marketing hero illustration sits behind the text, not below it
+- **Steps**: Open `marketing/index.html` in a browser, resize the window wider/narrower.
+- **Expected result**: The illustration appears as a soft, low-opacity background layer directly behind the eyebrow/heading/buttons in the hero section (not as a separate block underneath the CTAs). Text remains fully readable at all widths.
+
+### PR-8 — Saving a profile with an hourly rate now works
+- **Pre-conditions**: Logged in as a `technician`.
+- **Steps**: Go to Profile → Personal details → enter a value in "Hourly rate (€)" → Save changes.
+- **Expected result**: "Profile saved" confirmation appears with no error (previously failed with a generic error because the server-side column/RPC parameter did not exist yet on the remote database — now fixed).
+
+### PR-9 — Sending a Work Report now surfaces the real error if it fails
+- **Pre-conditions**: Cause a Send Work Report failure (e.g. invalid/unverified recipient address under the current e-mail sending configuration).
+- **Steps**: Complete a work order (or click "Send Work Report") with that recipient address.
+- **Expected result**: The error message shown is the specific reason from the server (e.g. a sending-restriction message), not the generic "Edge Function returned a non-2xx status code".
+
+### PR-10 — Work Report PDF and e-mail use the GymOps brand template
+- **Steps**: Send a Work Report (or use "Print work report") for a completed work order.
+- **Expected result**: Both the PDF and the e-mail show a GymOps-branded header/band and brand-green ($0E8F69/$087A55-ish) accents on the title and total, consistent with the marketing site's and app's color palette — not plain black/grey text.
+
+### PR-11 — Dashboard tiles are gated by the organization's subscription plan
+- **Pre-conditions**: An org on a plan below "Gold" (requires a manual `plan_tier` update in the database, since there is no self-service billing yet).
+- **Steps**: Log in as a manager/admin of that org and open the Dashboard and Profile → Dashboard personalization.
+- **Expected result**: Tiles above the org's plan (e.g. Automation engine requires Gold; cost/compliance/downtime metrics and Reports/Gym comparison/Equipment to watch require Premium) are hidden from both the dashboard and the profile toggle list. Tiles the plan allows still work normally.
+
+### PR-12 — Organization admins see a read-only Subscription field in their profile
+- **Pre-conditions**: Logged in as `organization_admin`.
+- **Steps**: Go to Profile → Personal details.
+- **Expected result**: A read-only "Subscription" field shows the org's current plan (Free/Premium/Gold) with a note that they can upgrade anytime on the website. Non-admin roles do not see this field.
+
+
 
 
 

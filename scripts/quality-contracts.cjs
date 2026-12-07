@@ -380,7 +380,8 @@ ok('Technician home exposes a self-service availability toggle for AI auto-assig
 
 const v029Migration=src('supabase/migrations/20261204090000_v029_profile_rate_and_work_report.sql');
 ok('v0.29 migration adds a technician hourly rate column to profiles',/alter table public\.profiles add column if not exists hourly_rate numeric/.test(v029Migration));
-ok('v0.29 migration drops and recreates update_my_profile/get_my_profile to carry the new hourly rate parameter/column',/drop function if exists public\.update_my_profile\(text,text,text,text\)/.test(v029Migration)&&/new_hourly_rate numeric default null/.test(v029Migration)&&/drop function if exists public\.get_my_profile\(\)/.test(v029Migration)&&/hourly_rate numeric\)/.test(v029Migration));
+ok('v0.29 migration drops and recreates update_my_profile/get_my_profile to carry the new hourly rate parameter/column',/drop function if exists public\.update_my_profile\(text,text,text,text\)/.test(v029Migration)&&/new_hourly_rate numeric default null/.test(v029Migration)&&/drop function if exists public\.get_my_profile\(\)/.test(v029Migration)&&/hourly_rate numeric,org_plan_tier text\)/.test(v029Migration));
+ok('v0.29 migration adds an organization plan_tier column (foundation for subscription-gated features) and surfaces it via get_my_profile',/alter table public\.organizations add column if not exists plan_tier text not null default 'gold' check\(plan_tier in \('free','premium','gold'\)\)/.test(v029Migration)&&/o\.plan_tier\s*\n\s*from public\.profiles/.test(v029Migration));
 
 const profileServiceV029=src('src/services/profile-service.ts');
 ok('Profile service type/update carry the technician hourly rate end to end',/hourly_rate:number\|null/.test(profileServiceV029)&&/hourlyRate\?:number\|null/.test(profileServiceV029)&&/new_hourly_rate:input\.hourlyRate/.test(profileServiceV029));
@@ -397,5 +398,24 @@ ok('Completing a work order auto-sends the work report if it was not already sen
 
 const marketingIndexV029=src('marketing/index.html');
 ok('Marketing page includes an illustrative hero image',/class="hero-image"/.test(marketingIndexV029)&&/<svg/.test(marketingIndexV029));
+
+const marketingIndexV030=src('marketing/index.html');
+ok('Marketing hero image is an absolutely-positioned background layer behind the hero text, not a block below it',/\.hero\{position:relative/.test(marketingIndexV030)&&/\.hero-image\{position:absolute;inset:0;z-index:0/.test(marketingIndexV030)&&/\.hero \.wrap\{position:relative;z-index:1;\}/.test(marketingIndexV030));
+
+const workReportServiceV030=src('src/services/work-report-service.ts');
+ok('sendWorkReport unwraps the Edge Function error body instead of surfacing the generic non-2xx message',/if\(error\)\{let detail:any=null;try\{detail=await error\.context\?\.json\?\.\(\)\}catch\{\};throw new Error\(detail\?\.error\|\|error\.message\|\|'Unable to send work report'\)\}/.test(workReportServiceV030));
+ok('printWorkReport uses the GymOps brand palette (not plain ink-only styling)',/--brand:#0E8F69;--brand-dark:#087A55;--brand-soft:#DDF7EC/.test(workReportServiceV030)&&/class="band"/.test(workReportServiceV030));
+
+const sendWorkReportFnV030=src('supabase/functions/send-work-report/index.ts');
+ok('send-work-report Edge Function brands the PDF title/total and the e-mail HTML with GymOps colors',/brand=rgb\(\.055,\.561,\.412\)/.test(sendWorkReportFnV030)&&/#087A55/.test(sendWorkReportFnV030)&&/GYMOPS/.test(sendWorkReportFnV030));
+
+const dashboardTilesV030=src('src/domain/dashboard-tiles.ts');
+ok('Dashboard tiles carry a minimum-plan map and a planAllowsTile helper for subscription gating',/export type PlanTier = 'free' \| 'premium' \| 'gold'/.test(dashboardTilesV030)&&/DASHBOARD_TILE_MIN_PLAN/.test(dashboardTilesV030)&&/export function planAllowsTile/.test(dashboardTilesV030));
+
+const profileScreenV030=src('app/(app)/profile/index.tsx');
+ok('Profile screen gates visible dashboard tiles by org plan and shows an admin-only read-only Subscription field',/planAllowsTile\(orgPlan,id\)/.test(profileScreenV030)&&/isOrgAdmin\?<><Text style=\{s\.label\}>\{copy\.subscription\}/.test(profileScreenV030));
+
+const adminDashboardV030=src('src/components/admin-dashboard.tsx');
+ok('Admin dashboard gates metrics/links by the org plan tier in addition to role',/planAllowsTile\(orgPlan,m\.id\)/.test(adminDashboardV030)&&/planAllowsTile\(orgPlan,l\.id\)/.test(adminDashboardV030));
 
 console.log(`\nQuality contracts: ${passes} passed, ${failures} failed.`);if(failures)process.exit(1);

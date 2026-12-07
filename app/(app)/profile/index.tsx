@@ -8,7 +8,7 @@ import { useMembership } from '@/hooks/use-membership';
 import { profileCopy } from '@/i18n/profile-copy';
 import { changeMyPassword,getMyProfile,updateMyProfile,type MyProfile } from '@/services/profile-service';
 import { getDashboardPreferences,saveDashboardPreferences } from '@/services/dashboard-preferences-service';
-import { DASHBOARD_TILE_LABELS,type DashboardTileId } from '@/domain/dashboard-tiles';
+import { DASHBOARD_TILE_LABELS,planAllowsTile,type DashboardTileId,type PlanTier } from '@/domain/dashboard-tiles';
 import type { Language } from '@/i18n/catalog';
 import { colors,radii,spacing } from '@/theme/tokens';
 
@@ -58,12 +58,16 @@ export default function Profile(){
   const managerRoles=['organization_admin','maintenance_manager','gym_manager'];
   const orgAdminRoles=['organization_admin','maintenance_manager'];
   const roleGated:Partial<Record<DashboardTileId,string[]>>={l_gym_comparison:orgAdminRoles,l_maintenance_risk:managerRoles,l_automation:managerRoles};
+  const orgPlan:PlanTier=(profile?.org_plan_tier as PlanTier)||'free';
   const visibleTileIds=(Object.keys(DASHBOARD_TILE_LABELS) as DashboardTileId[]).filter(id=>{
     const allowed=roleGated[id];
-    return !allowed||(membership&&allowed.includes(membership.role));
+    if(allowed&&!(membership&&allowed.includes(membership.role)))return false;
+    return planAllowsTile(orgPlan,id);
   });
 
   const isTechnician=membership?.role==='technician';
+  const isOrgAdmin=membership?.role==='organization_admin';
+  const planLabel={free:copy.planFree,premium:copy.planPremium,gold:copy.planGold}[orgPlan];
 
   async function saveProfile(){
     try{
@@ -104,6 +108,8 @@ export default function Profile(){
       <Text style={s.label}>{copy.language}</Text><View style={s.row}><Text accessibilityRole="button" accessibilityState={{selected:selected==='pt-PT'}} onPress={()=>setSelected('pt-PT')} style={[s.option,selected==='pt-PT'&&s.active]}>Português</Text><Text accessibilityRole="button" accessibilityState={{selected:selected==='en'}} onPress={()=>setSelected('en')} style={[s.option,selected==='en'&&s.active]}>English</Text></View>
       <Text style={s.label}>{copy.organization}</Text><Text style={s.readonly}>{profile.organization_name??'-'}</Text>
       <Text style={s.label}>{copy.role}</Text><View style={s.row}><Badge text={profile.role??'-'} tone="info"/><Badge text={profile.status??'-'} tone={profile.status==='active'?'positive':'danger'}/></View>
+      {isOrgAdmin?<><Text style={s.label}>{copy.subscription}</Text><Text style={s.readonly}>{planLabel}</Text>
+      <Text style={s.help}>{copy.subscriptionHelp}</Text></>:null}
       <View style={s.space}><Button label={busyProfile?'…':copy.save} disabled={busyProfile||name.trim().length<2} onPress={saveProfile}/></View>
     </Card>:<LoadingState/>}
     <Card>

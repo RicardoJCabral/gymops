@@ -60,4 +60,11 @@ describe('fiscal number contract', () => {
       body: { workOrderId: 'wo-1', email: 'manager@example.com', fiscalNumber: '' },
     });
   });
+
+  it('sendWorkReport surfaces the Edge Function response body instead of the generic "non-2xx" message', async () => {
+    const error: any = new Error('Edge Function returned a non-2xx status code');
+    error.context = { json: async () => ({ error: 'You can only send testing emails to your own email address.' }) };
+    mocks.invokeMock.mockResolvedValue({ data: null, error });
+    await expect(sendWorkReport('wo-1', 'client@example.com')).rejects.toThrow('You can only send testing emails to your own email address.');
+  });
 });
