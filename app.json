@@ -12,7 +12,21 @@
       "web"
     ],
     "plugins": [
-      "expo-router"
+      "expo-router",
+      "@react-native-community/datetimepicker",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "GymOps uses the camera to scan equipment QR codes."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "GymOps uses your photo library to attach evidence photos to work orders.",
+          "cameraPermission": "GymOps uses the camera to capture evidence photos for work orders."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true

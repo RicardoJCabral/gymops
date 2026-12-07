@@ -1,0 +1,4 @@
+import { describe,expect,it } from 'vitest';import { catalog } from '../../src/i18n/catalog';
+const legacyKeys=['dashboard','registeredEquipment','openRequests','activeWorkOrders','welcomeBack','signIn','myWork','history','profile','saveLanguage'] as const;
+const filterKeys=['search','all','sortBy','ascending','descending','noResults','clearFilters'] as const;
+describe('translation catalog backward compatibility',()=>{it('preserves all legacy keys',()=>legacyKeys.forEach(k=>{expect(catalog.en[k]).toBeTruthy();expect(catalog['pt-PT'][k]).toBeTruthy()}));it('contains all filter keys',()=>filterKeys.forEach(k=>expect(catalog['pt-PT'][k]).toBeTruthy()));it('keeps locale key parity',()=>expect(Object.keys(catalog.en).sort()).toEqual(Object.keys(catalog['pt-PT']).sort()));it('contains no empty translations',()=>Object.values(catalog).forEach(locale=>Object.values(locale).forEach(text=>expect(text.trim().length).toBeGreaterThan(0))))});

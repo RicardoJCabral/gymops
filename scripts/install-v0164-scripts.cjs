@@ -1,0 +1,1 @@
+const fs=require('node:fs');const p='package.json',j=JSON.parse(fs.readFileSync(p,'utf8'));j.scripts={...j.scripts,'quality:full':'node scripts/quality-full-v0164.cjs','validate:full':'node scripts/quality-full-v0164.cjs'};fs.writeFileSync(p,JSON.stringify(j,null,2)+'\n');console.log('v0.16.4 quality scripts installed');

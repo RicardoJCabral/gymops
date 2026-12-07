@@ -86,7 +86,9 @@ export type Database = {
           asset_id: string
           created_at: string
           id: string
+          is_permanent: boolean
           organization_id: string
+          public_token: string | null
           public_token_hash: string
           revoked_at: string | null
           status: Database["public"]["Enums"]["record_status"]
@@ -95,7 +97,9 @@ export type Database = {
           asset_id: string
           created_at?: string
           id?: string
+          is_permanent?: boolean
           organization_id: string
+          public_token?: string | null
           public_token_hash: string
           revoked_at?: string | null
           status?: Database["public"]["Enums"]["record_status"]
@@ -104,7 +108,9 @@ export type Database = {
           asset_id?: string
           created_at?: string
           id?: string
+          is_permanent?: boolean
           organization_id?: string
+          public_token?: string | null
           public_token_hash?: string
           revoked_at?: string | null
           status?: Database["public"]["Enums"]["record_status"]
@@ -249,6 +255,125 @@ export type Database = {
           },
         ]
       }
+      checklist_items: {
+        Row: {
+          id: string
+          input_type: string
+          is_required: boolean
+          label_key: string
+          sort_order: number
+          template_id: string
+        }
+        Insert: {
+          id?: string
+          input_type?: string
+          is_required?: boolean
+          label_key: string
+          sort_order?: number
+          template_id: string
+        }
+        Update: {
+          id?: string
+          input_type?: string
+          is_required?: boolean
+          label_key?: string
+          sort_order?: number
+          template_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "checklist_items_template_id_fkey"
+            columns: ["template_id"]
+            isOneToOne: false
+            referencedRelation: "checklist_templates"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      checklist_results: {
+        Row: {
+          checklist_item_id: string
+          completed_at: string
+          completed_by: string
+          id: string
+          organization_id: string
+          result_value: Json
+          work_order_id: string
+        }
+        Insert: {
+          checklist_item_id: string
+          completed_at?: string
+          completed_by: string
+          id?: string
+          organization_id: string
+          result_value: Json
+          work_order_id: string
+        }
+        Update: {
+          checklist_item_id?: string
+          completed_at?: string
+          completed_by?: string
+          id?: string
+          organization_id?: string
+          result_value?: Json
+          work_order_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "checklist_results_checklist_item_id_fkey"
+            columns: ["checklist_item_id"]
+            isOneToOne: false
+            referencedRelation: "checklist_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "checklist_results_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "checklist_results_work_order_id_fkey"
+            columns: ["work_order_id"]
+            isOneToOne: false
+            referencedRelation: "work_orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      checklist_templates: {
+        Row: {
+          created_at: string
+          description: string | null
+          id: string
+          name: string
+          organization_id: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          name: string
+          organization_id: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          name?: string
+          organization_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "checklist_templates_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       gyms: {
         Row: {
           address: string | null
@@ -385,27 +510,112 @@ export type Database = {
         }
         Relationships: []
       }
+      preventive_maintenance_plans: {
+        Row: {
+          asset_id: string
+          checklist_template_id: string | null
+          created_at: string
+          description: string | null
+          ends_at: string
+          generate_days_before: number
+          id: string
+          is_active: boolean
+          last_generated_at: string | null
+          name: string
+          next_due_at: string
+          organization_id: string
+          recurrence_type: Database["public"]["Enums"]["pm_recurrence"]
+          starts_at: string
+        }
+        Insert: {
+          asset_id: string
+          checklist_template_id?: string | null
+          created_at?: string
+          description?: string | null
+          ends_at: string
+          generate_days_before?: number
+          id?: string
+          is_active?: boolean
+          last_generated_at?: string | null
+          name: string
+          next_due_at: string
+          organization_id: string
+          recurrence_type: Database["public"]["Enums"]["pm_recurrence"]
+          starts_at: string
+        }
+        Update: {
+          asset_id?: string
+          checklist_template_id?: string | null
+          created_at?: string
+          description?: string | null
+          ends_at?: string
+          generate_days_before?: number
+          id?: string
+          is_active?: boolean
+          last_generated_at?: string | null
+          name?: string
+          next_due_at?: string
+          organization_id?: string
+          recurrence_type?: Database["public"]["Enums"]["pm_recurrence"]
+          starts_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "preventive_maintenance_plans_asset_id_fkey"
+            columns: ["asset_id"]
+            isOneToOne: false
+            referencedRelation: "assets"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "preventive_maintenance_plans_checklist_template_id_fkey"
+            columns: ["checklist_template_id"]
+            isOneToOne: false
+            referencedRelation: "checklist_templates"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "preventive_maintenance_plans_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           created_at: string
           email: string | null
           full_name: string | null
           id: string
+          job_title: string | null
+          phone: string | null
+          phone_country_code: string | null
           preferred_language: string | null
+          updated_at: string
         }
         Insert: {
           created_at?: string
           email?: string | null
           full_name?: string | null
           id: string
+          job_title?: string | null
+          phone?: string | null
+          phone_country_code?: string | null
           preferred_language?: string | null
+          updated_at?: string
         }
         Update: {
           created_at?: string
           email?: string | null
           full_name?: string | null
           id?: string
+          job_title?: string | null
+          phone?: string | null
+          phone_country_code?: string | null
           preferred_language?: string | null
+          updated_at?: string
         }
         Relationships: []
       }
@@ -454,17 +664,22 @@ export type Database = {
       work_orders: {
         Row: {
           asset_id: string
+          checklist_template_id: string | null
           completed_at: string | null
           created_at: string
           created_by: string
           description: string
           due_at: string | null
           gym_id: string
+          held_at: string | null
+          hold_reason: string | null
           id: string
           organization_id: string
           planned_start_at: string | null
+          preventive_plan_id: string | null
           priority: Database["public"]["Enums"]["request_priority"]
           resolution_notes: string | null
+          resumed_at: string | null
           started_at: string | null
           status: Database["public"]["Enums"]["work_order_status"]
           title: string
@@ -474,17 +689,22 @@ export type Database = {
         }
         Insert: {
           asset_id: string
+          checklist_template_id?: string | null
           completed_at?: string | null
           created_at?: string
           created_by: string
           description: string
           due_at?: string | null
           gym_id: string
+          held_at?: string | null
+          hold_reason?: string | null
           id?: string
           organization_id: string
           planned_start_at?: string | null
+          preventive_plan_id?: string | null
           priority?: Database["public"]["Enums"]["request_priority"]
           resolution_notes?: string | null
+          resumed_at?: string | null
           started_at?: string | null
           status?: Database["public"]["Enums"]["work_order_status"]
           title: string
@@ -494,17 +714,22 @@ export type Database = {
         }
         Update: {
           asset_id?: string
+          checklist_template_id?: string | null
           completed_at?: string | null
           created_at?: string
           created_by?: string
           description?: string
           due_at?: string | null
           gym_id?: string
+          held_at?: string | null
+          hold_reason?: string | null
           id?: string
           organization_id?: string
           planned_start_at?: string | null
+          preventive_plan_id?: string | null
           priority?: Database["public"]["Enums"]["request_priority"]
           resolution_notes?: string | null
+          resumed_at?: string | null
           started_at?: string | null
           status?: Database["public"]["Enums"]["work_order_status"]
           title?: string
@@ -521,6 +746,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "work_orders_checklist_template_id_fkey"
+            columns: ["checklist_template_id"]
+            isOneToOne: false
+            referencedRelation: "checklist_templates"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "work_orders_gym_id_fkey"
             columns: ["gym_id"]
             isOneToOne: false
@@ -532,6 +764,13 @@ export type Database = {
             columns: ["organization_id"]
             isOneToOne: false
             referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "work_orders_preventive_plan_id_fkey"
+            columns: ["preventive_plan_id"]
+            isOneToOne: false
+            referencedRelation: "preventive_maintenance_plans"
             referencedColumns: ["id"]
           },
           {
@@ -627,14 +866,30 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      adopt_new_permanent_qr_for_legacy_asset: {
+        Args: { target_asset_id: string }
+        Returns: string
+      }
       assign_work_order_technician: {
         Args: { target_user: string; target_work_order: string }
         Returns: undefined
       }
+      audit_temporary_password_set: {
+        Args: { target_membership: string }
+        Returns: undefined
+      }
       can_access_gym: { Args: { gym: string; org: string }; Returns: boolean }
+      can_administer_membership: {
+        Args: { target_membership: string }
+        Returns: boolean
+      }
       can_invite_organization_user: {
         Args: { target_organization: string }
         Returns: boolean
+      }
+      complete_checklist_item: {
+        Args: { target_item: string; target_work_order: string; value: Json }
+        Returns: undefined
       }
       complete_organization_invitation: {
         Args: {
@@ -655,6 +910,40 @@ export type Database = {
         }
         Returns: Json
       }
+      create_pm_plan:
+        | {
+            Args: {
+              first_due: string
+              plan_description: string
+              plan_name: string
+              recurrence: Database["public"]["Enums"]["pm_recurrence"]
+              target_asset: string
+            }
+            Returns: string
+          }
+        | {
+            Args: {
+              first_due: string
+              plan_description: string
+              plan_end: string
+              plan_name: string
+              recurrence: Database["public"]["Enums"]["pm_recurrence"]
+              target_asset: string
+            }
+            Returns: string
+          }
+        | {
+            Args: {
+              days_before?: number
+              first_due: string
+              plan_description: string
+              plan_end: string
+              plan_name: string
+              recurrence: Database["public"]["Enums"]["pm_recurrence"]
+              target_asset: string
+            }
+            Returns: string
+          }
       create_work_order_from_request: {
         Args: {
           order_description: string
@@ -664,12 +953,115 @@ export type Database = {
         }
         Returns: string
       }
+      ensure_asset_qr: { Args: { target_asset_id: string }; Returns: string }
+      generate_due_pm_work_orders: { Args: never; Returns: number }
+      get_asset_maintenance_history: {
+        Args: { target_asset: string }
+        Returns: {
+          completed_at: string
+          created_at: string
+          preventive: boolean
+          priority: Database["public"]["Enums"]["request_priority"]
+          resolution_notes: string
+          started_at: string
+          status: Database["public"]["Enums"]["work_order_status"]
+          technicians: string[]
+          title: string
+          work_order_id: string
+          work_order_number: string
+        }[]
+      }
       get_assignable_technicians: {
         Args: { target_organization: string }
         Returns: {
           email: string
           full_name: string
           user_id: string
+        }[]
+      }
+      get_gym_permanent_qrs: {
+        Args: { target_gym: string }
+        Returns: {
+          asset_code: string
+          asset_id: string
+          asset_name: string
+          public_token: string
+        }[]
+      }
+      get_membership_user_for_admin: {
+        Args: { target_membership: string }
+        Returns: {
+          email: string
+          role: Database["public"]["Enums"]["membership_role"]
+          status: Database["public"]["Enums"]["record_status"]
+          user_id: string
+        }[]
+      }
+      get_my_active_membership: {
+        Args: never
+        Returns: {
+          membership_id: string
+          organization_id: string
+          role: Database["public"]["Enums"]["membership_role"]
+          status: Database["public"]["Enums"]["record_status"]
+        }[]
+      }
+      get_my_profile: {
+        Args: never
+        Returns: {
+          email: string
+          full_name: string
+          id: string
+          organization_name: string
+          phone: string
+          phone_country_code: string
+          preferred_language: string
+          role: Database["public"]["Enums"]["membership_role"]
+          status: Database["public"]["Enums"]["record_status"]
+        }[]
+      }
+      get_my_technician_work_focus: {
+        Args: never
+        Returns: {
+          asset_name: string
+          bucket: string
+          completed_at: string
+          due_at: string
+          gym_name: string
+          planned_start_at: string
+          priority: Database["public"]["Enums"]["request_priority"]
+          status: Database["public"]["Enums"]["work_order_status"]
+          title: string
+          work_order_id: string
+          work_order_number: string
+        }[]
+      }
+      get_or_create_permanent_asset_qr: {
+        Args: { target_asset_id: string }
+        Returns: {
+          created_now: boolean
+          public_token: string
+          reprintable: boolean
+        }[]
+      }
+      get_permanent_asset_qr_state: {
+        Args: { target_asset_id: string }
+        Returns: {
+          legacy_valid: boolean
+          public_token: string
+          reprintable: boolean
+          status: string
+        }[]
+      }
+      get_work_order_checklist: {
+        Args: { target_work_order: string }
+        Returns: {
+          input_type: string
+          is_required: boolean
+          item_id: string
+          label: string
+          result_value: Json
+          sort_order: number
         }[]
       }
       has_org_role: {
@@ -697,7 +1089,15 @@ export type Database = {
         }[]
       }
       next_asset_code: { Args: never; Returns: string }
+      next_pm_due: {
+        Args: {
+          from_date: string
+          recurrence: Database["public"]["Enums"]["pm_recurrence"]
+        }
+        Returns: string
+      }
       rotate_asset_qr: { Args: { target_asset_id: string }; Returns: string }
+      run_preventive_scheduler: { Args: never; Returns: number }
       submit_public_maintenance_request: {
         Args: {
           public_token: string
@@ -708,11 +1108,35 @@ export type Database = {
         }
         Returns: string
       }
+      submit_public_maintenance_request_v2: {
+        Args: {
+          public_token: string
+          request_category: Database["public"]["Enums"]["request_category"]
+          request_description: string
+          request_priority: Database["public"]["Enums"]["request_priority"]
+          requester_email?: string
+          requester_name?: string
+        }
+        Returns: string
+      }
       transition_work_order: {
         Args: {
           notes?: string
           target_status: Database["public"]["Enums"]["work_order_status"]
           target_work_order: string
+        }
+        Returns: undefined
+      }
+      unassign_work_order_technician: {
+        Args: { target_user: string; target_work_order: string }
+        Returns: undefined
+      }
+      update_my_language: { Args: { new_language: string }; Returns: undefined }
+      update_my_profile: {
+        Args: {
+          new_full_name: string
+          new_international_phone: string
+          new_phone_country_code: string
         }
         Returns: undefined
       }
@@ -755,6 +1179,13 @@ export type Database = {
         | "technician"
         | "staff"
         | "viewer"
+      pm_recurrence:
+        | "daily"
+        | "weekly"
+        | "monthly"
+        | "quarterly"
+        | "semiannual"
+        | "yearly"
       record_status: "active" | "inactive"
       request_category:
         | "mechanical"
@@ -923,6 +1354,14 @@ export const Constants = {
         "technician",
         "staff",
         "viewer",
+      ],
+      pm_recurrence: [
+        "daily",
+        "weekly",
+        "monthly",
+        "quarterly",
+        "semiannual",
+        "yearly",
       ],
       record_status: ["active", "inactive"],
       request_category: [

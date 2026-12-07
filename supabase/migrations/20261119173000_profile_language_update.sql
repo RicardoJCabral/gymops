@@ -1,0 +1,3 @@
+-- Allow users to update only their own profile language through a guarded RPC.
+create or replace function public.update_my_language(new_language text) returns void language plpgsql security definer set search_path='' as $$begin if auth.uid() is null then raise exception 'Authentication required';end if;if new_language not in ('pt-PT','en') then raise exception 'Unsupported language';end if;update public.profiles set preferred_language=new_language where id=auth.uid();end$$;
+revoke all on function public.update_my_language(text) from public;grant execute on function public.update_my_language(text) to authenticated;

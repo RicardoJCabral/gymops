@@ -1,0 +1,2 @@
+import { useEffect,useState } from 'react';import { getMyMembership,type ActiveMembership } from '@/services/membership-service';
+export function useMembership(){const[membership,setMembership]=useState<ActiveMembership|null>(null);const[loading,setLoading]=useState(true);const[error,setError]=useState('');useEffect(()=>{getMyMembership().then(setMembership).catch(e=>setError(e instanceof Error?e.message:'Unable to load access')).finally(()=>setLoading(false))},[]);return{membership,loading,error}}

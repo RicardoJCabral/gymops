@@ -1,0 +1,1 @@
+const fs=require('node:fs');const p='package.json',j=JSON.parse(fs.readFileSync(p,'utf8'));j.scripts={...j.scripts,'test:v0165:preflight':'node scripts/v0165-preflight.cjs','test:v0165:full':'node scripts/v0165-full-gate.cjs'};fs.writeFileSync(p,JSON.stringify(j,null,2)+'\n');console.log('v0.16.5 complete tests installed');

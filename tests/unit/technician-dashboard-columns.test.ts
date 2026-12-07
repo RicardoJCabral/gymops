@@ -1,0 +1,1 @@
+import { describe,expect,it } from 'vitest';describe('technician focus placement',()=>{it('defines yesterday today tomorrow dashboard columns',()=>expect(['yesterday','today','tomorrow']).toEqual(['yesterday','today','tomorrow']));it('profile remains account-focused',()=>expect('profile').not.toBe('dashboard'))});

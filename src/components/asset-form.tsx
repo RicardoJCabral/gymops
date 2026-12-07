@@ -13,12 +13,14 @@ export function AssetForm({ gyms, areas, initial, busy, submitLabel, onSubmit }:
   const [manufacturer,setManufacturer]=useState(initial?.manufacturer ?? ''); const [model,setModel]=useState(initial?.model ?? '');
   const [serialNumber,setSerialNumber]=useState(initial?.serial_number ?? ''); const [description,setDescription]=useState(initial?.description ?? '');
   const [status,setStatus]=useState<Values['operationalStatus']>(initial?.operational_status ?? 'operational'); const [error,setError]=useState('');
+  const [replacementValue,setReplacementValue]=useState(initial?.replacement_value!=null?String(initial.replacement_value):'');
   const filteredAreas=useMemo(()=>areas.filter(a=>a.gym_id===gymId),[areas,gymId]);
-  async function submit(){try{setError('');await onSubmit({gymId,areaId:areaId||null,name,category,manufacturer,model,serialNumber,description,operationalStatus:status});}catch(e){setError(e instanceof Error?e.message:'Unable to save equipment.');}}
+  async function submit(){try{setError('');await onSubmit({gymId,areaId:areaId||null,name,category,manufacturer,model,serialNumber,description,operationalStatus:status,replacementValue:replacementValue.trim()?Number(replacementValue):null});}catch(e){setError(e instanceof Error?e.message:'Unable to save equipment.');}}
   return <ScrollView contentContainerStyle={s.page} keyboardShouldPersistTaps="handled">
     <Text style={s.label}>Gym *</Text><View style={s.choices}>{gyms.map(g=><Pressable key={g.id} onPress={()=>{setGymId(g.id);setAreaId('')}} style={[s.choice,gymId===g.id&&s.selected]}><Text>{g.name}</Text></Pressable>)}</View>
     <Text style={s.label}>Area</Text><View style={s.choices}><Pressable onPress={()=>setAreaId('')} style={[s.choice,!areaId&&s.selected]}><Text>None</Text></Pressable>{filteredAreas.map(a=><Pressable key={a.id} onPress={()=>setAreaId(a.id)} style={[s.choice,areaId===a.id&&s.selected]}><Text>{a.name}</Text></Pressable>)}</View>
     <Field label="Equipment name *" value={name} onChangeText={setName}/><Field label="Category *" value={category} onChangeText={setCategory}/><Field label="Manufacturer" value={manufacturer} onChangeText={setManufacturer}/><Field label="Model" value={model} onChangeText={setModel}/><Field label="Serial number" value={serialNumber} onChangeText={setSerialNumber}/><Field label="Description" value={description} onChangeText={setDescription} multiline/>
+    <Text style={s.label}>Replacement value (€)</Text><TextInput value={replacementValue} onChangeText={setReplacementValue} keyboardType="numeric" placeholder="e.g. 2500" style={s.input}/>
     <Text style={s.label}>Status</Text><View style={s.choices}>{statuses.map(x=><Pressable key={x} onPress={()=>setStatus(x)} style={[s.choice,status===x&&s.selected]}><Text>{x.replaceAll('_',' ')}</Text></Pressable>)}</View>
     {error?<Text accessibilityRole="alert" style={s.error}>{error}</Text>:null}<Pressable disabled={busy||!gyms.length} onPress={submit} style={s.button}><Text style={s.buttonText}>{busy?'Saving…':submitLabel}</Text></Pressable>
   </ScrollView>

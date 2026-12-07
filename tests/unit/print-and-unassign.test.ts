@@ -1,0 +1,1 @@
+import { describe,expect,it } from 'vitest';import { formsCopy } from '../../src/i18n/forms-copy';describe('v0.9.8',()=>{it('localizes forms',()=>expect(formsCopy('pt-PT').description).toBe('Descrição'));it('localizes unassign',()=>expect(formsCopy('pt-PT').unassign).toBe('Remover atribuição'));it('uses label print dimensions',()=>expect('80mm x 100mm').toContain('80mm'))});

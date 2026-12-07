@@ -1,0 +1,290 @@
+﻿<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GymOps — Gestão de manutenção para ginásios</title>
+<meta name="description" content="GymOps: gestão de equipamento, manutenção preventiva, ordens de trabalho e atribuição automática com IA para ginásios.">
+<style>
+  :root{
+    --ink:#14213D; --ink-soft:#344054; --muted:#667085; --canvas:#F4F7F6; --surface:#FFFFFF;
+    --line:#E4E7EC; --brand:#0E8F69; --brand-dark:#087A55; --brand-soft:#DDF7EC;
+    --warning:#B54708; --warning-soft:#FEF0C7; --gold:#B7791F; --gold-soft:#FFF7E0; --gold-dark:#8A5A0F;
+    --radius-sm:10px; --radius-md:16px; --radius-lg:24px; --radius-pill:999px;
+    --shadow: 0 8px 24px rgba(16,24,40,0.08);
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;background:var(--canvas);color:var(--ink);line-height:1.5;}
+  a{color:inherit;}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 24px;}
+  header.site{position:sticky;top:0;background:rgba(244,247,246,0.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);z-index:10;}
+  .nav{display:flex;align-items:center;justify-content:space-between;padding:16px 0;}
+  .logo{font-weight:900;font-size:20px;letter-spacing:0.5px;color:var(--brand-dark);}
+  .nav a.cta{background:var(--brand);color:#fff;padding:10px 18px;border-radius:var(--radius-pill);text-decoration:none;font-weight:700;}
+  .lang-toggle{display:flex;gap:6px;}
+  .lang-toggle button{border:1px solid var(--line);background:var(--surface);border-radius:var(--radius-pill);padding:6px 14px;font-weight:700;cursor:pointer;color:var(--muted);}
+  .lang-toggle button.active{background:var(--brand-soft);border-color:var(--brand);color:var(--brand-dark);}
+  .hero{padding:72px 0 56px;text-align:center;}
+  .eyebrow{display:inline-block;background:var(--brand-soft);color:var(--brand-dark);font-weight:800;letter-spacing:1px;font-size:13px;padding:6px 14px;border-radius:var(--radius-pill);margin-bottom:20px;}
+  h1{font-size:44px;margin:0 0 18px;font-weight:900;letter-spacing:-0.5px;}
+  .hero p.sub{font-size:19px;color:var(--muted);max-width:640px;margin:0 auto 32px;}
+  .hero-ctas{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;}
+  .hero-image{margin:40px auto 0;max-width:560px;}
+  .hero-image svg{width:100%;height:auto;display:block;}
+  .btn{display:inline-block;padding:14px 26px;border-radius:var(--radius-pill);font-weight:800;text-decoration:none;font-size:16px;}
+  .btn-primary{background:var(--brand);color:#fff;}
+  .btn-secondary{background:var(--surface);color:var(--ink);border:1px solid var(--line);}
+  section{padding:64px 0;}
+  .section-title{text-align:center;max-width:680px;margin:0 auto 48px;}
+  .section-title h2{font-size:32px;margin:0 0 12px;font-weight:900;}
+  .section-title p{color:var(--muted);font-size:17px;margin:0;}
+  .features{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px;}
+  .feature-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-md);padding:24px;box-shadow:var(--shadow);}
+  .feature-card .icon{font-size:28px;margin-bottom:12px;}
+  .feature-card h3{margin:0 0 8px;font-size:18px;font-weight:800;}
+  .feature-card p{margin:0;color:var(--muted);font-size:15px;}
+  .pricing{background:var(--surface);}
+  .plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;align-items:stretch;}
+  .plan{border:1px solid var(--line);border-radius:var(--radius-lg);padding:32px 28px;background:var(--canvas);display:flex;flex-direction:column;position:relative;}
+  .plan.featured{border:2px solid var(--brand);background:var(--brand-soft);transform:translateY(-8px);}
+  .plan.gold{border:2px solid var(--gold);background:var(--gold-soft);}
+  .plan .badge{position:absolute;top:-14px;left:50%;transform:translateX(-50%);background:var(--brand);color:#fff;font-size:12px;font-weight:800;padding:5px 14px;border-radius:var(--radius-pill);white-space:nowrap;}
+  .plan.gold .badge{background:var(--gold-dark);}
+  .plan h3{font-size:22px;margin:0 0 4px;font-weight:900;}
+  .plan .price{font-size:36px;font-weight:900;margin:12px 0 4px;}
+  .plan .price span{font-size:15px;font-weight:600;color:var(--muted);}
+  .plan .price-note{font-size:13px;color:var(--muted);margin-bottom:20px;}
+  .plan ul{list-style:none;padding:0;margin:0 0 28px;flex:1;}
+  .plan li{display:flex;gap:10px;align-items:flex-start;margin-bottom:12px;font-size:15px;color:var(--ink-soft);}
+  .plan li.ai{font-weight:800;color:var(--gold-dark);}
+  .plan li .check{color:var(--brand);font-weight:900;}
+  .plan.gold li .check{color:var(--gold-dark);}
+  .plan a.btn{text-align:center;}
+  .plan.featured a.btn, .plan.gold a.btn{background:var(--ink);}
+  .compare{overflow-x:auto;margin-top:56px;}
+  table{width:100%;border-collapse:collapse;background:var(--surface);border-radius:var(--radius-md);overflow:hidden;min-width:640px;}
+  th,td{padding:14px 16px;text-align:left;border-bottom:1px solid var(--line);font-size:14px;}
+  th{background:var(--canvas);font-weight:800;color:var(--ink-soft);}
+  td.center,th.center{text-align:center;}
+  .yes{color:var(--brand-dark);font-weight:900;}
+  .no{color:var(--line);}
+  .ai-cell{color:var(--gold-dark);font-weight:900;}
+  .note{max-width:680px;margin:40px auto 0;text-align:center;color:var(--muted);font-size:13px;}
+  footer{padding:40px 0;border-top:1px solid var(--line);text-align:center;color:var(--muted);font-size:14px;}
+  @media(max-width:720px){h1{font-size:32px;} .plan.featured{transform:none;}}
+  [data-pt]{}
+  html[lang="en"] [data-pt]{display:none;}
+  html:not([lang="en"]) [data-en]{display:none;}
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap nav">
+    <div class="logo">GYMOPS</div>
+    <div style="display:flex;align-items:center;gap:16px;">
+      <div class="lang-toggle">
+        <button type="button" onclick="setLang('pt')" id="btn-pt" class="active">PT</button>
+        <button type="button" onclick="setLang('en')" id="btn-en">EN</button>
+      </div>
+      <a class="cta" href="#pricing" data-pt>Ver planos</a>
+      <a class="cta" href="#pricing" data-en>View plans</a>
+    </div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <span class="eyebrow" data-pt>GESTÃO DE MANUTENÇÃO PARA GINÁSIOS</span>
+    <span class="eyebrow" data-en>MAINTENANCE MANAGEMENT FOR GYMS</span>
+    <h1 data-pt>Equipamento sempre operacional.<br>Equipas sempre organizadas.</h1>
+    <h1 data-en>Equipment always running.<br>Teams always organized.</h1>
+    <p class="sub" data-pt>O GymOps centraliza equipamento, manutenção preventiva, ordens de trabalho e pedidos num único lugar — com atribuição automática por IA para libertar os seus gestores do trabalho manual.</p>
+    <p class="sub" data-en>GymOps centralizes equipment, preventive maintenance, work orders and requests in one place — with AI auto-assignment to free your managers from manual work.</p>
+    <div class="hero-ctas">
+      <a class="btn btn-primary" href="#pricing" data-pt>Experimentar grátis</a>
+      <a class="btn btn-primary" href="#pricing" data-en>Try it free</a>
+      <a class="btn btn-secondary" href="#features" data-pt>Ver funcionalidades</a>
+      <a class="btn btn-secondary" href="#features" data-en>See features</a>
+    </div>
+    <div class="hero-image" aria-hidden="true">
+      <svg viewBox="0 0 560 320" xmlns="http://www.w3.org/2000/svg">
+        <rect x="0" y="0" width="560" height="320" rx="24" fill="#DDF7EC"/>
+        <circle cx="466" cy="62" r="46" fill="#FFF7E0"/>
+        <circle cx="80" cy="250" r="60" fill="#FFFFFF" opacity="0.6"/>
+        <g transform="translate(70,150)">
+          <rect x="0" y="28" width="18" height="64" rx="6" fill="#087A55"/>
+          <rect x="162" y="28" width="18" height="64" rx="6" fill="#087A55"/>
+          <rect x="8" y="44" width="166" height="32" rx="10" fill="#0E8F69"/>
+          <rect x="-14" y="14" width="14" height="92" rx="6" fill="#14213D"/>
+          <rect x="180" y="14" width="14" height="92" rx="6" fill="#14213D"/>
+        </g>
+        <g transform="translate(300,70)">
+          <circle cx="60" cy="60" r="58" fill="#FFFFFF"/>
+          <path d="M60 18a42 42 0 1 0 0.1 0z" fill="none" stroke="#B7791F" stroke-width="10"/>
+          <path d="M60 2v16M60 102v16M2 60h16M102 60h16M18 18l11 11M91 91l11 11M18 102l11-11M91 29l11-11" stroke="#B7791F" stroke-width="8" stroke-linecap="round"/>
+          <circle cx="60" cy="60" r="16" fill="#B7791F"/>
+        </g>
+        <g transform="translate(230,190)">
+          <rect x="0" y="0" width="120" height="20" rx="10" fill="#14213D" transform="rotate(-18 60 10)"/>
+          <circle cx="8" cy="-4" r="16" fill="#14213D" transform="rotate(-18 60 10)"/>
+          <circle cx="112" cy="24" r="10" fill="#14213D" transform="rotate(-18 60 10)"/>
+        </g>
+        <circle cx="466" cy="62" r="22" fill="none" stroke="#8A5A0F" stroke-width="6"/>
+        <path d="M466 44v8M466 72v8M448 62h8M476 62h8" stroke="#8A5A0F" stroke-width="5" stroke-linecap="round"/>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section id="features">
+  <div class="wrap">
+    <div class="section-title">
+      <h2 data-pt>Tudo o que a sua equipa de manutenção precisa</h2>
+      <h2 data-en>Everything your maintenance team needs</h2>
+      <p data-pt>Da receção do equipamento até ao encerramento da ordem de trabalho, com visibilidade total para gestores e técnicos.</p>
+      <p data-en>From equipment intake to work order close-out, with full visibility for managers and technicians.</p>
+    </div>
+    <div class="features">
+      <div class="feature-card"><div class="icon">🏋️</div><h3 data-pt>Gestão de equipamento</h3><h3 data-en>Equipment management</h3><p data-pt>Fichas completas, QR codes, histórico e estado operacional de cada máquina.</p><p data-en>Full asset records, QR codes, history and operational status for every machine.</p></div>
+      <div class="feature-card"><div class="icon">🛠️</div><h3 data-pt>Ordens de trabalho</h3><h3 data-en>Work orders</h3><p data-pt>Da abertura à conclusão, com checklists, custos, peças e fotos.</p><p data-en>From open to close, with checklists, costs, parts and photos.</p></div>
+      <div class="feature-card"><div class="icon">📅</div><h3 data-pt>Manutenção preventiva</h3><h3 data-en>Preventive maintenance</h3><p data-pt>Planos recorrentes que geram ordens de trabalho automaticamente.</p><p data-en>Recurring plans that automatically generate work orders.</p></div>
+      <div class="feature-card"><div class="icon">🤖</div><h3 data-pt>Atribuição automática com IA</h3><h3 data-en>AI auto-assignment</h3><p data-pt>Atribui ordens de trabalho ao técnico certo — ou encaminha para o fornecedor externo — sem trabalho manual dos gestores.</p><p data-en>Assigns work orders to the right technician — or routes to the external vendor — with no manual work from managers.</p></div>
+      <div class="feature-card"><div class="icon">🔔</div><h3 data-pt>Notificações e SLA</h3><h3 data-en>Notifications & SLA</h3><p data-pt>Regras de notificação e metas de SLA para nunca perder um prazo.</p><p data-en>Notification rules and SLA targets so you never miss a deadline.</p></div>
+      <div class="feature-card"><div class="icon">📊</div><h3 data-pt>Relatórios e KPIs</h3><h3 data-en>Reports & KPIs</h3><p data-pt>Custos, tempo de inatividade, conformidade preventiva e comparação entre ginásios.</p><p data-en>Costs, downtime, preventive compliance and cross-gym comparison.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="pricing" id="pricing">
+  <div class="wrap">
+    <div class="section-title">
+      <h2 data-pt>Planos simples, para crescer com o seu ginásio</h2>
+      <h2 data-en>Simple plans that grow with your gym</h2>
+      <p data-pt>Comece grátis. Suba de plano quando precisar de mais automação e de inteligência artificial.</p>
+      <p data-en>Start free. Upgrade when you need more automation and artificial intelligence.</p>
+    </div>
+
+    <div class="plans">
+      <div class="plan">
+        <h3>Free</h3>
+        <div class="price">€0<span data-pt>/mês</span><span data-en>/mo</span></div>
+        <div class="price-note" data-pt>Até 3 equipamentos · 1 ginásio</div>
+        <div class="price-note" data-en>Up to 3 pieces of equipment · 1 gym</div>
+        <ul>
+          <li><span class="check">✓</span><span data-pt>Até 3 equipamentos</span><span data-en>Up to 3 pieces of equipment</span></li>
+          <li><span class="check">✓</span><span data-pt>Ordens de trabalho e pedidos</span><span data-en>Work orders & requests</span></li>
+          <li><span class="check">✓</span><span data-pt>Checklists de manutenção</span><span data-en>Maintenance checklists</span></li>
+          <li><span class="check">✓</span><span data-pt>Atribuição manual de técnicos</span><span data-en>Manual technician assignment</span></li>
+          <li><span class="check">✓</span><span data-pt>1 ginásio, utilizadores ilimitados</span><span data-en>1 gym, unlimited users</span></li>
+        </ul>
+        <a class="btn btn-secondary" href="#contact" data-pt>Começar grátis</a>
+        <a class="btn btn-secondary" href="#contact" data-en>Start for free</a>
+      </div>
+
+      <div class="plan featured">
+        <span class="badge" data-pt>MAIS POPULAR</span>
+        <span class="badge" data-en>MOST POPULAR</span>
+        <h3>Premium</h3>
+        <div class="price">€<span data-pt>a combinar</span><span data-en>TBD</span></div>
+        <div class="price-note" data-pt>Equipamento ilimitado · múltiplos ginásios</div>
+        <div class="price-note" data-en>Unlimited equipment · multiple gyms</div>
+        <ul>
+          <li><span class="check">✓</span><span data-pt>Tudo do plano Free</span><span data-en>Everything in Free</span></li>
+          <li><span class="check">✓</span><span data-pt>Equipamento e ginásios ilimitados</span><span data-en>Unlimited equipment & gyms</span></li>
+          <li><span class="check">✓</span><span data-pt>Manutenção preventiva agendada</span><span data-en>Scheduled preventive maintenance</span></li>
+          <li><span class="check">✓</span><span data-pt>Metas de SLA e notificações</span><span data-en>SLA targets & notification rules</span></li>
+          <li><span class="check">✓</span><span data-pt>Peças, inventário e custos</span><span data-en>Parts, inventory & costs</span></li>
+          <li><span class="check">✓</span><span data-pt>Relatórios e KPIs</span><span data-en>Reports & KPIs</span></li>
+          <li><span class="check">✓</span><span data-pt>Modo offline para técnicos</span><span data-en>Offline mode for technicians</span></li>
+          <li><span class="check">✓</span><span data-pt>Gestão de equipa e permissões</span><span data-en>Team management & roles</span></li>
+        </ul>
+        <a class="btn btn-primary" href="#contact" data-pt>Falar com vendas</a>
+        <a class="btn btn-primary" href="#contact" data-en>Talk to sales</a>
+      </div>
+
+      <div class="plan gold">
+        <span class="badge" data-pt>IA INCLUÍDA</span>
+        <span class="badge" data-en>AI INCLUDED</span>
+        <h3>Gold</h3>
+        <div class="price">€<span data-pt>a combinar</span><span data-en>TBD</span></div>
+        <div class="price-note" data-pt>Tudo do Premium + inteligência artificial</div>
+        <div class="price-note" data-en>Everything in Premium + artificial intelligence</div>
+        <ul>
+          <li><span class="check">✓</span><span data-pt>Tudo do plano Premium</span><span data-en>Everything in Premium</span></li>
+          <li class="ai"><span class="check">✓</span><span data-pt>Atribuição automática de técnicos por IA</span><span data-en>AI auto-assignment of technicians</span></li>
+          <li class="ai"><span class="check">✓</span><span data-pt>Encaminhamento automático para fornecedores externos (com e-mail)</span><span data-en>Automatic external-vendor routing (with e-mail)</span></li>
+          <li class="ai"><span class="check">✓</span><span data-pt>Motor de automação (regras inteligentes)</span><span data-en>Automation engine (smart rules)</span></li>
+          <li class="ai"><span class="check">✓</span><span data-pt>Deteção de risco de equipamento</span><span data-en>Equipment risk detection</span></li>
+          <li><span class="check">✓</span><span data-pt>Comparação entre ginásios</span><span data-en>Cross-gym comparison</span></li>
+          <li><span class="check">✓</span><span data-pt>Suporte prioritário</span><span data-en>Priority support</span></li>
+        </ul>
+        <a class="btn btn-primary" href="#contact" data-pt>Falar com vendas</a>
+        <a class="btn btn-primary" href="#contact" data-en>Talk to sales</a>
+      </div>
+    </div>
+
+    <div class="compare">
+      <table>
+        <thead>
+          <tr>
+            <th data-pt>Funcionalidade</th><th data-en>Feature</th>
+            <th class="center">Free</th><th class="center">Premium</th><th class="center">Gold</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td data-pt>Limite de equipamento</td><td data-en>Equipment limit</td><td class="center">3</td><td class="center" data-pt>Ilimitado</td><td class="center" data-en>Unlimited</td><td class="center" data-pt>Ilimitado</td><td class="center" data-en>Unlimited</td></tr>
+          <tr><td data-pt>Ginásios</td><td data-en>Gyms</td><td class="center">1</td><td class="center" data-pt>Múltiplos</td><td class="center" data-en>Multiple</td><td class="center" data-pt>Múltiplos</td><td class="center" data-en>Multiple</td></tr>
+          <tr><td data-pt>Ordens de trabalho e pedidos</td><td data-en>Work orders & requests</td><td class="center yes">✓</td><td class="center yes">✓</td><td class="center yes">✓</td></tr>
+          <tr><td data-pt>Manutenção preventiva agendada</td><td data-en>Scheduled preventive maintenance</td><td class="center no">—</td><td class="center yes">✓</td><td class="center yes">✓</td></tr>
+          <tr><td data-pt>SLA e notificações</td><td data-en>SLA & notifications</td><td class="center no">—</td><td class="center yes">✓</td><td class="center yes">✓</td></tr>
+          <tr><td data-pt>Peças, inventário e custos</td><td data-en>Parts, inventory & costs</td><td class="center no">—</td><td class="center yes">✓</td><td class="center yes">✓</td></tr>
+          <tr><td data-pt>Relatórios e KPIs</td><td data-en>Reports & KPIs</td><td class="center no">—</td><td class="center yes">✓</td><td class="center yes">✓</td></tr>
+          <tr><td data-pt>Atribuição automática por IA</td><td data-en>AI auto-assignment</td><td class="center no">—</td><td class="center no">—</td><td class="center ai-cell">✓</td></tr>
+          <tr><td data-pt>Encaminhamento automático para fornecedor externo</td><td data-en>Automatic external vendor routing</td><td class="center no">—</td><td class="center no">—</td><td class="center ai-cell">✓</td></tr>
+          <tr><td data-pt>Motor de automação</td><td data-en>Automation engine</td><td class="center no">—</td><td class="center no">—</td><td class="center ai-cell">✓</td></tr>
+          <tr><td data-pt>Comparação entre ginásios</td><td data-en>Cross-gym comparison</td><td class="center no">—</td><td class="center no">—</td><td class="center ai-cell">✓</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="note" data-pt>Preços dos planos Premium e Gold apresentados como "a combinar" — valores finais a confirmar com a equipa comercial antes da publicação.</p>
+    <p class="note" data-en>Premium and Gold prices shown as "TBD" — final figures to be confirmed with the sales team before publishing.</p>
+  </div>
+</section>
+
+<section id="contact">
+  <div class="wrap" style="text-align:center;">
+    <div class="section-title">
+      <h2 data-pt>Pronto para simplificar a manutenção do seu ginásio?</h2>
+      <h2 data-en>Ready to simplify your gym's maintenance?</h2>
+      <p data-pt>Contacte a nossa equipa para agendar uma demonstração ou ativar o seu plano Free.</p>
+      <p data-en>Contact our team to book a demo or activate your Free plan.</p>
+    </div>
+    <a class="btn btn-primary" href="mailto:hello@gymops.app">hello@gymops.app</a>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p data-pt>&copy; 2025 GymOps. Todos os direitos reservados.</p>
+    <p data-en>&copy; 2025 GymOps. All rights reserved.</p>
+  </div>
+</footer>
+
+<script>
+  function setLang(lang){
+    document.documentElement.setAttribute('lang', lang);
+    document.getElementById('btn-pt').classList.toggle('active', lang==='pt');
+    document.getElementById('btn-en').classList.toggle('active', lang==='en');
+    try{ localStorage.setItem('gymops-marketing-lang', lang); }catch(e){}
+  }
+  (function(){
+    var saved;
+    try{ saved = localStorage.getItem('gymops-marketing-lang'); }catch(e){}
+    setLang(saved === 'en' ? 'en' : 'pt');
+  })();
+</script>
+
+</body>
+</html>

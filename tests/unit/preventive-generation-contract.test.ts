@@ -1,0 +1,3 @@
+import { describe,expect,it } from 'vitest';
+const message=(n:number)=>n===0?'No preventive plans are due. No Work Orders were created.':`${n} preventive Work Order${n===1?'':'s'} created successfully.`;
+describe('Generate due work feedback',()=>{it('explains a zero-result instead of appearing unresponsive',()=>expect(message(0)).toMatch(/No preventive plans are due/));it('reports one created Work Order',()=>expect(message(1)).toBe('1 preventive Work Order created successfully.'));it('reports plural created Work Orders',()=>expect(message(2)).toBe('2 preventive Work Orders created successfully.'))});

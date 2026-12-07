@@ -1,0 +1,1 @@
+import { Badge } from '@/components/ui';import { useLanguage } from '@/hooks/use-language';import { domainLabel } from '@/i18n/domain-labels';export function LocalizedBadge({value,tone='neutral'}:{value:string;tone?:'neutral'|'positive'|'warning'|'danger'|'info'}){const{language}=useLanguage();return <Badge text={domainLabel(value,language)} tone={tone}/>}

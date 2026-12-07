@@ -1,0 +1,2 @@
+import { describe,expect,it } from 'vitest';import { catalog } from '../../src/i18n/catalog';
+describe('auth localization boundary',()=>{it('contains localized sign-in strings in both locales',()=>{expect(catalog.en.welcomeBack).toBe('Welcome back');expect(catalog['pt-PT'].welcomeBack).toBe('Bem-vindo de volta')});it('contains localized sign-in actions',()=>{expect(catalog.en.signIn).toBe('Sign in');expect(catalog['pt-PT'].signIn).toBe('Iniciar sessão')})});

@@ -1,2 +1,10 @@
 import { Stack } from 'expo-router';
-export default function AuthLayout(){return <Stack screenOptions={{headerStyle:{backgroundColor:'#0B1220'},headerTintColor:'#fff'}}/>;}
+import { LanguageProvider } from '@/providers/language-provider';
+
+export default function AuthLayout(){
+  return (
+    <LanguageProvider>
+      <Stack screenOptions={{headerShown:false}} />
+    </LanguageProvider>
+  );
+}

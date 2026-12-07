@@ -1,0 +1,10 @@
+begin;
+select plan(6);
+select has_function('public','log_asset_lifecycle_change',array[]::text[],'asset lifecycle audit trigger function exists');
+select has_function('public','get_asset_audit_timeline',array['uuid'],'asset audit timeline RPC exists');
+select function_privs_are('public','get_asset_audit_timeline',array['uuid'],'authenticated',array['EXECUTE'],'authenticated can request the asset timeline');
+select ok(exists(select 1 from pg_trigger where tgname='assets_audit_lifecycle' and tgrelid='public.assets'::regclass and not tgisinternal),'assets table has a lifecycle audit trigger');
+select ok(position('insert into public.audit_logs' in replace(pg_get_functiondef('public.log_asset_lifecycle_change()'::regprocedure),' ',''))>0,'lifecycle trigger writes to audit_logs');
+select ok(position('insertintopublic.audit_logs' in replace(replace(pg_get_functiondef('public.reactivate_asset(uuid)'::regprocedure),' ',''),chr(10),''))=0,'reactivate_asset no longer writes its own audit row (trigger covers it)');
+select * from finish();
+rollback;

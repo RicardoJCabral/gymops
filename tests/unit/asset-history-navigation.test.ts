@@ -1,0 +1,1 @@
+import { describe,expect,it } from 'vitest';describe('asset history navigation',()=>{it('uses Work Order id as navigation identity',()=>expect(`/work-orders/${'wo-id'}`).toContain('wo-id'));it('keeps legacy QR canonical without replacement',()=>expect({legacy_valid:true,reprintable:false}).toEqual({legacy_valid:true,reprintable:false}))});

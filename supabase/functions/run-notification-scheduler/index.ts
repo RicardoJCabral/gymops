@@ -1,0 +1,3 @@
+// @ts-nocheck - server-only scheduled Edge Function.
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+Deno.serve(async(req:Request)=>{const expected=Deno.env.get('CRON_SECRET');if(!expected||req.headers.get('x-cron-secret')!==expected)return new Response(JSON.stringify({error:'Unauthorized'}),{status:401});const admin=createClient(Deno.env.get('SUPABASE_URL')!,Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,{auth:{persistSession:false}});const{data,error}=await admin.rpc('scan_due_notifications');if(error)return new Response(JSON.stringify({error:error.message}),{status:500});return new Response(JSON.stringify({fired:Number(data??0),ranAt:new Date().toISOString()}),{headers:{'Content-Type':'application/json'}})});

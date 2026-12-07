@@ -1,0 +1,1 @@
+import{supabase}from '@/lib/supabase';import{errorMessage}from '@/lib/error-message';export async function reactivateAsset(id:string){const{error}=await supabase.rpc('reactivate_asset',{target_asset:id});if(error)throw new Error(errorMessage(error))}

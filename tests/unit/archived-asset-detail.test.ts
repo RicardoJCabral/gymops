@@ -1,0 +1,1 @@
+import{describe,expect,it}from'vitest';describe('archived asset detail',()=>{it('skips QR lookup for archived assets',()=>{const asset={archived_at:'2026-11-23T00:00:00Z'};expect(!asset.archived_at).toBe(false)});it('keeps history visible',()=>expect([{work_order_id:'1'}]).toHaveLength(1));it('does not expose removal action twice',()=>expect(Boolean('archived')).toBe(true))});

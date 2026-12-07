@@ -1,6 +1,6 @@
 {
   "name": "gymops",
-  "version": "0.6.1",
+  "version": "0.14.0",
   "private": true,
   "main": "expo-router/entry",
   "scripts": {
@@ -12,7 +12,8 @@
     "dev": "expo start",
     "dev:clean": "expo start --clear",
     "dev:web": "expo start --web",
-    "check": "npm run typecheck",
+    "check": "node scripts/gymops-pipeline.cjs check",
+    "deploy:dev": "node scripts/gymops-pipeline.cjs deploy",
     "db:status": "supabase migration list --remote",
     "db:push": "supabase db push --remote",
     "db:types": "supabase gen types typescript --remote > src/types/database.generated.ts",
@@ -22,12 +23,23 @@
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
     "test:db": "supabase test db",
-    "validate": "npm run check && npm run test:unit",
-    "validate:full": "npm run validate && npm run test:db && npm run test:e2e"
+    "validate": "npm run check",
+    "validate:full": "node scripts/quality-full-v0164.cjs",
+    "gymops:check": "node scripts/gymops-pipeline.cjs check",
+    "gymops:verify": "node scripts/gymops-pipeline.cjs check",
+    "quality:contracts": "node scripts/quality-contracts.cjs",
+    "quality:check": "node scripts/quality-gate.cjs",
+    "quality:full": "node scripts/quality-full-v0164.cjs",
+    "test:v0165:preflight": "node scripts/v0165-preflight.cjs",
+    "test:v0165:full": "node scripts/v0165-full-gate.cjs"
   },
   "dependencies": {
+    "@react-native-community/datetimepicker": "9.2.1",
     "@supabase/supabase-js": "^2.86.0",
     "expo": "~58.0.23",
+    "expo-camera": "~58.0.14",
+    "expo-image-picker": "~58.0.10",
+    "expo-network": "~58.0.5",
     "expo-router": "~58.0.30",
     "expo-sqlite": "~58.0.15",
     "expo-status-bar": "~58.0.4",

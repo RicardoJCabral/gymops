@@ -1,0 +1,1 @@
+begin;select plan(2);select has_function('public','audit_work_report_sent',array['uuid','text'],'work report audit exists');select function_privs_are('public','audit_work_report_sent',array['uuid','text'],'authenticated',array['EXECUTE'],'authenticated may audit authorized delivery');select * from finish();rollback;
