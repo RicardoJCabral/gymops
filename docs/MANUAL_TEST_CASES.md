@@ -713,6 +713,22 @@ Four related features delivered together: (1) dashboard tile reordering, (2) per
 - **Steps**: Go to Profile → Personal details.
 - **Expected result**: A read-only "Subscription" field shows the org's current plan (Free/Premium/Gold) with a note that they can upgrade anytime on the website. Non-admin roles do not see this field.
 
+## v0.30.1 — Lock Work Order data after technician completion + marketing login entry point
+
+### WO-1 — Technician cannot edit a completed/cancelled work order
+- **Pre-conditions**: A work order assigned to a technician, status `completed` (or `cancelled`).
+- **Steps**: Open the work order as the assigned technician.
+- **Expected result**: Checklist Yes/No controls, "Add photo", and the labor/material cost forms no longer render. A notice explains the work order is locked and that an admin must reopen it to make further changes. Attempting the underlying RPCs/table writes directly (e.g. via API) is also rejected server-side with "This work order is locked...".
+
+### WO-2 — Manager/admin can reopen a completed work order
+- **Pre-conditions**: A work order with status `completed`, logged in as `organization_admin`/`maintenance_manager`/`gym_manager`.
+- **Steps**: Open the work order → "Reopen work order" card → "Reopen" → confirm in the dialog.
+- **Expected result**: The work order status returns to an active state (per the existing `reopen_work_order` RPC), `completed_at`/`resolution_notes` are cleared, and the technician can once again edit the checklist, costs, parts and photos. Costs/checklist history prior to the reopen are preserved.
+
+### MK-4 — Marketing page header offers a login entry point
+- **Steps**: Open `marketing/index.html` in a browser. Toggle PT/EN.
+- **Expected result**: A circular user-icon button appears in the header (next to the language toggle, before "Ver planos"/"View plans"), labelled "Entrar"/"Log in" depending on language, linking to `/sign-in` — the web entry point for users who already have an account.
+
 
 
 
