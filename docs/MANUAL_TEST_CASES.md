@@ -725,9 +725,15 @@ Four related features delivered together: (1) dashboard tile reordering, (2) per
 - **Steps**: Open the work order → "Reopen work order" card → "Reopen" → confirm in the dialog.
 - **Expected result**: The work order status returns to an active state (per the existing `reopen_work_order` RPC), `completed_at`/`resolution_notes` are cleared, and the technician can once again edit the checklist, costs, parts and photos. Costs/checklist history prior to the reopen are preserved.
 
-### MK-4 — Marketing page header offers a login entry point
-- **Steps**: Open `marketing/index.html` in a browser. Toggle PT/EN.
-- **Expected result**: A circular user-icon button appears in the header (next to the language toggle, before "Ver planos"/"View plans"), labelled "Entrar"/"Log in" depending on language, linking to `/sign-in` — the web entry point for users who already have an account.
+### MK-4 — Marketing page header offers a working login entry point
+- **Pre-conditions**: Run `npm run dev:web` (Expo web dev server on `http://localhost:8081`) in one terminal.
+- **Steps**: Open `marketing/index.html` directly in a browser (as a plain static file). Toggle PT/EN. Click the circular user-icon button in the header (next to the language toggle, before "Ver planos"/"View plans").
+- **Expected result**: The icon is labelled "Entrar"/"Log in" depending on language and links to `http://localhost:8081/sign-in` (the local Expo web dev server's sign-in screen) — not a relative `/sign-in` path, which would 404 against the static file's own location. The sign-in screen loads correctly.
+- **Note**: this link must be updated to the real production app URL once a hosting domain is decided for both the marketing page and the app.
+
+### MK-5 — Sign-in screen can navigate back to the marketing site
+- **Steps**: From `marketing/index.html`, click the login icon (per MK-4) to reach the sign-in screen. On the sign-in screen, click "← Voltar ao site"/"← Back to gymops.app" below the account-creation link.
+- **Expected result**: The browser navigates back to `marketing/index.html` (browser-history back). If the sign-in screen was opened with no prior history (e.g. a fresh tab), it instead falls back to the app's own home route.
 
 
 

@@ -429,6 +429,11 @@ ok('v0.30.1 migration blocks new evidence photos once the work order is complete
 ok('v0.30.1 migration blocks part consumption once the work order is completed/cancelled',/create or replace function public\.consume_part_for_work_order/.test(woLockMigration));
 
 const marketingIndexV0301=src('marketing/index.html');
-ok('Marketing page header exposes a login entry point (user icon) for existing-account users, visible in both languages',/class="login-icon" href="\/sign-in"[^>]*data-pt/.test(marketingIndexV0301)&&/class="login-icon" href="\/sign-in"[^>]*data-en/.test(marketingIndexV0301));
+ok('Marketing page header exposes a login entry point (user icon) for existing-account users, visible in both languages',/class="login-icon" href="http:\/\/localhost:8081\/sign-in"[^>]*data-pt/.test(marketingIndexV0301)&&/class="login-icon" href="http:\/\/localhost:8081\/sign-in"[^>]*data-en/.test(marketingIndexV0301));
+
+const signInV0302=src('app/(auth)/sign-in.tsx');
+ok('Sign-in screen offers a way back to the marketing site via browser history (falls back to the app home if there is no history)',/function backToSite\(\)\{if\(typeof window!=='undefined'&&window\.history\.length>1\)\{window\.history\.back\(\)\}else\{router\.replace\('\/'\)\}\}/.test(signInV0302)&&/onPress=\{backToSite\}/.test(signInV0302)&&/t\('backToSite'\)/.test(signInV0302));
+const catalogV0302=src('src/i18n/catalog.ts');
+ok('Translation catalog has a backToSite key in both languages',/backToSite:'/.test(catalogV0302)&&(catalogV0302.match(/backToSite:'/g)||[]).length>=2);
 
 console.log(`\nQuality contracts: ${passes} passed, ${failures} failed.`);if(failures)process.exit(1);

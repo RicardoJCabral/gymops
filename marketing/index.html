@@ -90,14 +90,18 @@
         <button type="button" onclick="setLang('pt')" id="btn-pt" class="active">PT</button>
         <button type="button" onclick="setLang('en')" id="btn-en">EN</button>
       </div>
-      <!-- Entry point to the web app for users who already have an account. Points at the
-           Expo Router web path for the sign-in screen (app/(auth)/sign-in.tsx -> "/sign-in");
-           update to the full app URL if the app ends up hosted on a separate domain/subdomain
-           from this marketing page. -->
-      <a class="login-icon" href="/sign-in" aria-label="Entrar" title="Entrar" data-pt>
+      <!-- Entry point to the web app for users who already have an account. This marketing page
+           has no backend/hosting of its own (it's opened as a plain static file), so it cannot
+           use a same-origin relative link like "/sign-in" - that resolves against the local
+           filesystem instead of the app and 404s. Points at the local Expo web dev server
+           (`npm run dev:web`, which serves on http://localhost:8081 by convention - see
+           docs/V0.6.6_INVITATION_ACCEPTANCE.md for the same localhost:8081 pattern) and its
+           "/sign-in" route (app/(auth)/sign-in.tsx). Update to the real production app URL once
+           a hosting domain is decided for the app. -->
+      <a class="login-icon" href="http://localhost:8081/sign-in" aria-label="Entrar" title="Entrar" data-pt>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 20c0-4.4 3.6-8 8-8s8 3.6 8 8"></path></svg>
       </a>
-      <a class="login-icon" href="/sign-in" aria-label="Log in" title="Log in" data-en>
+      <a class="login-icon" href="http://localhost:8081/sign-in" aria-label="Log in" title="Log in" data-en>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 20c0-4.4 3.6-8 8-8s8 3.6 8 8"></path></svg>
       </a>
       <a class="cta" href="#pricing" data-pt>Ver planos</a>
