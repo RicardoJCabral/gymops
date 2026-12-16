@@ -31,6 +31,7 @@ jobs:
           mkdir -p dist
           cp marketing/index.html dist/index.html
           cp dist/app/index.html dist/app/404.html
+          cp dist/app/index.html dist/404.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
