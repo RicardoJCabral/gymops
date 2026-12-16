@@ -451,7 +451,7 @@ const profileScreenV031=src('app/(app)/profile/index.tsx');
 ok('Profile screen exposes an owner-only entry point into the Owner area, gated by profile.is_platform_owner',/profile\?\.is_platform_owner\?<Card>/.test(profileScreenV031)&&/router\.push\('\/\(app\)\/owner' as never\)/.test(profileScreenV031));
 
 const profileServiceV031=src('src/services/profile-service.ts');
-ok('MyProfile type carries is_platform_owner so the client can gate the Owner area entry point',/is_platform_owner:boolean\}/.test(profileServiceV031));
+ok('MyProfile type carries is_platform_owner so the client can gate the Owner area entry point',/is_platform_owner:boolean/.test(profileServiceV031));
 
 const appJsonV031=src('app.json');
 ok('app.json configures a GitHub Pages subpath baseUrl and SPA (single) web output for static hosting',/"baseUrl": "\/gymops\/app"/.test(appJsonV031)&&/"output": "single"/.test(appJsonV031));
@@ -465,5 +465,31 @@ ok('The Pages deploy workflow copies index.html to 404.html under the app export
 
 const marketingIndexV031=src('marketing/index.html');
 ok('Marketing page resolves the login link at runtime: localhost:8081 for local file:// dev, a relative app/sign-in path once hosted',/var href = location\.protocol === 'file:' \? 'http:\/\/localhost:8081\/sign-in' : 'app\/sign-in'/.test(marketingIndexV031)&&/id="login-link-pt"/.test(marketingIndexV031)&&/id="login-link-en"/.test(marketingIndexV031));
+
+const ownerMigrationV032=src('supabase/migrations/20261216090000_v032_owner_support_access.sql');
+ok('v0.32 migration adds granted_by_owner on memberships and active_membership_id on profiles, so owner support sessions use real, taggable membership rows',/alter table public\.memberships add column if not exists granted_by_owner boolean not null default false/.test(ownerMigrationV032)&&/alter table public\.profiles add column if not exists active_membership_id uuid references public\.memberships\(id\) on delete set null/.test(ownerMigrationV032));
+ok('get_my_active_membership prefers the explicitly-selected active_membership_id over the old arbitrary order-by-id pick',/select p\.active_membership_id into selected from public\.profiles p where p\.id=auth\.uid\(\)/.test(ownerMigrationV032)&&/if selected is not null and exists\(select 1 from public\.memberships m where m\.id=selected and m\.user_id=auth\.uid\(\) and m\.status='active'\) then/.test(ownerMigrationV032));
+ok('get_my_profile delegates org/role resolution to get_my_active_membership and surfaces is_owner_support_session from granted_by_owner',/returns table\(id uuid,email text,full_name text,phone_country_code text,phone text,preferred_language text,role public\.membership_role,organization_name text,status public\.record_status,fiscal_number text,hourly_rate numeric,org_plan_tier text,is_platform_owner boolean,is_owner_support_session boolean\)/.test(ownerMigrationV032)&&/left join public\.get_my_active_membership\(\) am on true/.test(ownerMigrationV032)&&/coalesce\(m\.granted_by_owner,false\)/.test(ownerMigrationV032));
+ok('list_organizations_for_owner excludes owner-granted support memberships from member_count',/and not m\.granted_by_owner\)/.test(ownerMigrationV032));
+ok('owner_create_organization is owner-gated and creates an org+first gym without making the owner a member',/create or replace function public\.owner_create_organization\(organization_name text,gym_name text,organization_timezone text default 'Europe\/Lisbon',organization_language text default 'pt-PT'\)/.test(ownerMigrationV032)&&/if not public\.am_i_platform_owner\(\) then raise exception 'Not authorized'; end if;/.test(ownerMigrationV032)&&!/insert into public\.memberships\(organization_id,user_id,role,status\) values\(org_id,auth\.uid\(\)/.test(ownerMigrationV032));
+ok('owner_enter_organization grants (idempotently) a tagged organization_admin membership, switches active context, and audit-logs entry',/create or replace function public\.owner_enter_organization\(target_org uuid\)/.test(ownerMigrationV032)&&/values\(target_org,auth\.uid\(\),'organization_admin','active',true\)/.test(ownerMigrationV032)&&/update public\.profiles set active_membership_id=mid where id=auth\.uid\(\)/.test(ownerMigrationV032)&&/'owner\.entered_organization'/.test(ownerMigrationV032));
+ok('owner_exit_support_session clears active context and only deletes the membership (and audit-logs) if it was owner-granted',/create or replace function public\.owner_exit_support_session\(\)/.test(ownerMigrationV032)&&/update public\.profiles set active_membership_id=null where id=auth\.uid\(\)/.test(ownerMigrationV032)&&/delete from public\.memberships where id=mid and granted_by_owner=true/.test(ownerMigrationV032)&&/'owner\.exited_organization'/.test(ownerMigrationV032));
+ok('complete_organization_invitation keeps blocking organization_admin invites for everyone except the platform owner, who can seed a new client\'s first admin',/if invited_role='organization_admin' and not public\.am_i_platform_owner\(\) then raise exception 'Organization Admin cannot be assigned through invitation';end if;/.test(ownerMigrationV032));
+
+const ownerServiceV032=src('src/services/owner-service.ts');
+ok('Owner service exposes create/enter/exit helpers for client support sessions',/export async function ownerCreateOrganization/.test(ownerServiceV032)&&/supabase\.rpc\('owner_create_organization'/.test(ownerServiceV032)&&/export async function ownerEnterOrganization/.test(ownerServiceV032)&&/supabase\.rpc\('owner_enter_organization',\{target_org:targetOrg\}\)/.test(ownerServiceV032)&&/export async function ownerExitSupportSession/.test(ownerServiceV032)&&/supabase\.rpc\('owner_exit_support_session'\)/.test(ownerServiceV032));
+
+const ownerScreenV032=src('app/(app)/owner/index.tsx');
+ok('Owner screen supports creating a new client organization inline',/ownerCreateOrganization\(\{organizationName:newOrgName,gymName:newGymName\}\)/.test(ownerScreenV032)&&/newOrgName\.trim\(\)\.length<2\|\|newGymName\.trim\(\)\.length<2/.test(ownerScreenV032));
+ok('Owner screen lets the owner enter a client organization and navigates to its dashboard',/ownerEnterOrganization\(org\.id\)/.test(ownerScreenV032)&&/router\.replace\('\/\(app\)\/dashboard'\)/.test(ownerScreenV032));
+
+const profileServiceV032=src('src/services/profile-service.ts');
+ok('MyProfile type carries is_owner_support_session for the support-mode banner',/is_owner_support_session:boolean\}/.test(profileServiceV032));
+
+const profileScreenV032=src('app/(app)/profile/index.tsx');
+ok('Profile screen shows a support-mode banner with an exit action when acting inside a client org',/profile\?\.is_owner_support_session\?<Card>/.test(profileScreenV032)&&/ownerExitSupportSession\(\)/.test(profileScreenV032)&&/router\.replace\('\/\(app\)\/owner' as never\)/.test(profileScreenV032));
+
+const profileAvatarV032=src('src/components/profile-avatar.tsx');
+ok('Profile avatar renders a distinct color while an owner support session is active',/getMyProfile\(\)\.then\(p=>setSupportMode\(p\.is_owner_support_session\)\)/.test(profileAvatarV032)&&/supportMode&&s\.avatarSupport/.test(profileAvatarV032));
 
 console.log(`\nQuality contracts: ${passes} passed, ${failures} failed.`);if(failures)process.exit(1);

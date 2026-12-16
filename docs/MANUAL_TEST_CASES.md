@@ -766,6 +766,34 @@ Feature summary: the app owner (not a member of any organization) can now see ev
 - **Steps**: While signed in on the hosted app (HOST-1), navigate to any inner route (e.g. Work Orders), then hard-refresh the browser (F5) on that URL.
 - **Expected result**: The page reloads correctly instead of showing a GitHub Pages 404 — the workflow publishes a `404.html` copy of `index.html` under the app's subpath specifically so GitHub Pages' static-hosting fallback hands the request back to the SPA router.
 
+## v0.32 — Owner support access (enter client environment) + owner-created clients
+
+Feature summary: the platform owner can now create a brand-new client organization directly from the Owner area, and "enter" any existing organization's environment to manually fix data for support requests - using the exact same app screens a real organization admin would, then exit cleanly without leaving behind standing access.
+
+### SUP-1 — Owner creates a new client organization
+- **Pre-conditions**: Signed in as the platform owner (see OWN-2). On the Owner area screen.
+- **Steps**: Tap "+ Create new client" → enter an organization/chain name and a first gym name → Create.
+- **Expected result**: A new organization card appears in the list with 1 gym, 0 members, 0 work orders, default plan tier, and status "active". The owner is NOT added as a member of it (member count stays 0).
+
+### SUP-2 — Owner enters a client's environment
+- **Steps**: On any organization card (including one just created in SUP-1), tap "Enter environment".
+- **Expected result**: Navigates to the app Dashboard, now acting as that organization's admin - the header, data, and every screen (Equipment, Work Orders, Users, etc.) reflect that client's data, not the owner's own. The Profile screen shows a new amber "Support mode active" banner naming the organization, and the profile avatar (top right, every screen) turns amber instead of the usual brand color.
+
+### SUP-3 — Owner invites the client's real administrator while inside their environment
+- **Pre-conditions**: Owner is inside a client's environment (SUP-2), ideally a freshly-created one (SUP-1).
+- **Steps**: Go to Users → Invite a user → enter the client's real admin email/name → select role "Organization Admin" → send invite.
+- **Expected result**: The invite succeeds (this role is normally blocked for everyone except the platform owner - `complete_organization_invitation` rejects `organization_admin` invitations unless the caller is the owner). The client receives the invite email and can accept it via the existing Accept Invite flow to become their organization's real Organization Admin.
+
+### SUP-4 — Owner exits the support session cleanly
+- **Steps**: From the Profile screen's "Support mode active" banner (SUP-2), tap "Exit support mode".
+- **Expected result**: Navigates back to the Owner area. The avatar returns to its normal color. On the Owner area list, that organization's member count no longer includes the owner (the temporary membership granted on entry is deleted, not just hidden) - unless the owner had a genuine pre-existing membership there, which is left untouched.
+
+### SUP-5 — Re-entering an organization the owner already has a real membership in does not duplicate or re-tag it
+- **Pre-conditions**: The owner is also a genuine member (e.g. organization_admin) of one of their own organizations, outside of any support flow.
+- **Steps**: From the Owner area, tap "Enter environment" on that same organization.
+- **Expected result**: No new membership is created (their existing one is reused); exiting afterward does NOT delete that real membership, since it was never owner-granted.
+
+
 
 
 

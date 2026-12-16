@@ -8,6 +8,7 @@ import { useMembership } from '@/hooks/use-membership';
 import { profileCopy } from '@/i18n/profile-copy';
 import { changeMyPassword,getMyProfile,updateMyProfile,type MyProfile } from '@/services/profile-service';
 import { getDashboardPreferences,saveDashboardPreferences } from '@/services/dashboard-preferences-service';
+import { ownerExitSupportSession } from '@/services/owner-service';
 import { DASHBOARD_TILE_LABELS,planAllowsTile,type DashboardTileId,type PlanTier } from '@/domain/dashboard-tiles';
 import type { Language } from '@/i18n/catalog';
 import { colors,radii,spacing } from '@/theme/tokens';
@@ -32,6 +33,7 @@ export default function Profile(){
   const [error,setError]=useState('');
   const [hiddenTiles,setHiddenTiles]=useState<string[]>([]);
   const [tileOrder,setTileOrder]=useState<string[]>([]);
+  const [exitingSupport,setExitingSupport]=useState(false);
 
   useEffect(()=>{
     getMyProfile().then(value=>{
@@ -94,8 +96,21 @@ export default function Profile(){
     }finally{setBusyPassword(false)}
   }
 
+  async function exitSupportSession(){
+    try{
+      setExitingSupport(true);setError('');
+      await ownerExitSupportSession();
+      router.replace('/(app)/owner' as never);
+    }catch(e){setError(e instanceof Error?e.message:'Unable to exit support session')}finally{setExitingSupport(false)}
+  }
+
   return <Page>
     <Header eyebrow="GYMOPS" title={language==='pt-PT'?'O meu perfil':'My profile'} subtitle={language==='pt-PT'?'Dados e preferências da sua conta.':'Your account details and preferences.'} back={{label:language==='pt-PT'?'Painel':'Dashboard',href:'/(app)/dashboard'}}/>
+    {profile?.is_owner_support_session?<Card>
+      <Text style={s.section}>{language==='pt-PT'?'Modo suporte ativo':'Support mode active'}</Text>
+      <Text style={s.help}>{language==='pt-PT'?`Está a atuar como administrador de "${profile.organization_name}" para dar suporte. Os dados que editar pertencem a este cliente.`:`You are acting as an administrator of "${profile.organization_name}" to give support. Any data you edit belongs to this client.`}</Text>
+      <Button label={exitingSupport?'…':language==='pt-PT'?'Sair do modo suporte':'Exit support mode'} variant="danger" disabled={exitingSupport} onPress={exitSupportSession}/>
+    </Card>:null}
     {profile?<Card>
       <Text style={s.section}>{copy.personal}</Text>
       <Text style={s.label}>{copy.fullName}</Text><TextInput value={name} onChangeText={setName} style={s.input}/>
