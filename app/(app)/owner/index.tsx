@@ -1,5 +1,7 @@
-import { useCallback,useState } from 'react';import { router,useFocusEffect } from 'expo-router';import { StyleSheet,Text,TextInput,View } from 'react-native';import { Badge,Button,Card,EmptyState,Header,LoadingState,Page } from '@/components/ui';import { useLanguage } from '@/hooks/use-language';import { listOrganizationsForOwner,ownerCreateOrganization,ownerEnterOrganization,setOrganizationPlanTier,type OwnerOrganization } from '@/services/owner-service';import { colors,radii,spacing } from '@/theme/tokens';
+import { useCallback,useState } from 'react';import { router,useFocusEffect } from 'expo-router';import { Alert,StyleSheet,Text,TextInput,View } from 'react-native';import { Badge,Button,Card,EmptyState,Header,LoadingState,Page } from '@/components/ui';import { useLanguage } from '@/hooks/use-language';import { listOrganizationsForOwner,ownerCreateOrganization,ownerDeleteOrganization,ownerEnterOrganization,ownerListOrganizationGyms,ownerListOrganizationMembers,ownerMoveUserToOrganization,setOrganizationPlanTier,type OwnerOrganization,type OwnerOrgGym,type OwnerOrgMember } from '@/services/owner-service';import { colors,radii,spacing } from '@/theme/tokens';
 const TIERS:Array<'free'|'premium'|'gold'>=['free','premium','gold'];
+const ROLES=['organization_admin','maintenance_manager','gym_manager','technician','staff','viewer'];
+function roleNeedsGyms(role:string){return role!=='organization_admin'&&role!=='maintenance_manager'}
 export default function OwnerOrganizations(){
   const{language}=useLanguage(),pt=language==='pt-PT';
   const[items,setItems]=useState<OwnerOrganization[]>([]);
@@ -11,8 +13,48 @@ export default function OwnerOrganizations(){
   const[newGymName,setNewGymName]=useState('');
   const[createBusy,setCreateBusy]=useState(false);
   const[enteringId,setEnteringId]=useState('');
+  const[expandedOrgId,setExpandedOrgId]=useState('');
+  const[membersByOrg,setMembersByOrg]=useState<Record<string,OwnerOrgMember[]>>({});
+  const[membersLoadingId,setMembersLoadingId]=useState('');
+  const[movingMembershipId,setMovingMembershipId]=useState('');
+  const[moveDestOrgId,setMoveDestOrgId]=useState('');
+  const[moveRole,setMoveRole]=useState('technician');
+  const[moveGymIds,setMoveGymIds]=useState<string[]>([]);
+  const[destGyms,setDestGyms]=useState<OwnerOrgGym[]>([]);
+  const[moveBusy,setMoveBusy]=useState(false);
+  const[deleteBusyId,setDeleteBusyId]=useState('');
   const load=useCallback(async()=>{try{setItems(await listOrganizationsForOwner());setError('')}catch(e){setError(e instanceof Error?e.message:pt?'Não foi possível carregar as organizações':'Unable to load organizations')}finally{setLoading(false)}},[pt]);
   useFocusEffect(useCallback(()=>{void load()},[load]));
+  async function toggleMembers(org:OwnerOrganization){
+    if(expandedOrgId===org.id){setExpandedOrgId('');setMovingMembershipId('');return}
+    setExpandedOrgId(org.id);setMovingMembershipId('');
+    if(membersByOrg[org.id])return;
+    try{setMembersLoadingId(org.id);const members=await ownerListOrganizationMembers(org.id);setMembersByOrg(prev=>({...prev,[org.id]:members}))}catch(e){setError(e instanceof Error?e.message:pt?'Não foi possível carregar os membros':'Unable to load members')}finally{setMembersLoadingId('')}
+  }
+  function startMove(member:OwnerOrgMember){setMovingMembershipId(member.membership_id);setMoveDestOrgId('');setMoveRole('technician');setMoveGymIds([]);setDestGyms([])}
+  async function selectMoveDestOrg(orgId:string){
+    setMoveDestOrgId(orgId);setMoveGymIds([]);
+    try{setDestGyms(await ownerListOrganizationGyms(orgId))}catch{setDestGyms([])}
+  }
+  function toggleGymId(gymId:string){setMoveGymIds(prev=>prev.includes(gymId)?prev.filter(g=>g!==gymId):[...prev,gymId])}
+  async function confirmMove(sourceOrgId:string){
+    try{
+      setMoveBusy(true);setError('');
+      await ownerMoveUserToOrganization({membershipId:movingMembershipId,destinationOrgId:moveDestOrgId,newRole:moveRole,destinationGymIds:roleNeedsGyms(moveRole)?moveGymIds:undefined});
+      setMovingMembershipId('');
+      setMembersByOrg(prev=>{const next={...prev};delete next[sourceOrgId];delete next[moveDestOrgId];return next});
+      await load();
+    }catch(e){setError(e instanceof Error?e.message:pt?'Não foi possível mover o utilizador':'Unable to move user')}finally{setMoveBusy(false)}
+  }
+  function deleteOrganization(org:OwnerOrganization){
+    Alert.alert(
+      pt?'Eliminar organização?':'Delete organization?',
+      pt?`Esta ação elimina "${org.name}" permanentemente. Só é possível se não tiver membros nem dados (equipamentos, OTs, pedidos, etc.).`:`This permanently deletes "${org.name}". Only possible if it has no members and no data (equipment, work orders, requests, etc.).`,
+      [{text:pt?'Cancelar':'Cancel'},{text:pt?'Eliminar':'Delete',onPress:async()=>{
+        try{setDeleteBusyId(org.id);setError('');await ownerDeleteOrganization(org.id);if(expandedOrgId===org.id)setExpandedOrgId('');await load()}catch(e){setError(e instanceof Error?e.message:pt?'Não foi possível eliminar a organização':'Unable to delete organization')}finally{setDeleteBusyId('')}
+      }}]
+    );
+  }
   async function changeTier(org:OwnerOrganization,tier:'free'|'premium'|'gold'){
     if(tier===org.plan_tier)return;
     try{setBusyId(org.id);await setOrganizationPlanTier(org.id,tier);await load()}catch(e){setError(e instanceof Error?e.message:pt?'Não foi possível alterar o plano':'Unable to change plan')}finally{setBusyId('')}
@@ -52,9 +94,31 @@ export default function OwnerOrganizations(){
         <View style={s.tierRow}>
           {TIERS.map(tier=><Button key={tier} label={tier} variant={tier===org.plan_tier?'primary':'secondary'} disabled={busyId===org.id} onPress={()=>changeTier(org,tier)}/>)}
         </View>
-        <View style={s.space}><Button label={enteringId===org.id?'…':pt?'Entrar no ambiente':'Enter environment'} variant="secondary" disabled={enteringId===org.id} onPress={()=>enterOrganization(org)}/></View>
+        <View style={s.rowButtons}>
+          <Button label={enteringId===org.id?'…':pt?'Entrar no ambiente':'Enter environment'} variant="secondary" disabled={enteringId===org.id} onPress={()=>enterOrganization(org)}/>
+          <Button label={expandedOrgId===org.id?(pt?'Ocultar membros':'Hide members'):(pt?'Ver membros':'View members')} variant="secondary" onPress={()=>toggleMembers(org)}/>
+          <Button label={deleteBusyId===org.id?'…':pt?'Eliminar organização':'Delete organization'} variant="danger" disabled={deleteBusyId===org.id} onPress={()=>deleteOrganization(org)}/>
+        </View>
         <Text style={s.help}>{pt?'Dá-lhe acesso total a esta organização para corrigir dados de suporte. Saia a partir do seu perfil quando terminar.':'Gives you full access to this organization to fix support data. Exit from your profile when done.'}</Text>
+        {expandedOrgId===org.id?<View style={s.space}>
+          {membersLoadingId===org.id?<LoadingState/>:(membersByOrg[org.id]??[]).length===0?<Text style={s.help}>{pt?'Sem membros.':'No members.'}</Text>:(membersByOrg[org.id]??[]).map(member=>
+            <View key={member.membership_id} style={s.memberRow}>
+              <View style={{flex:1}}><Text style={s.memberName}>{member.full_name||member.email}</Text><Text style={s.memberMeta}>{member.email} · {member.role}</Text></View>
+              <Button label={pt?'Mover':'Move'} variant="secondary" onPress={()=>startMove(member)}/>
+            </View>)}
+          {movingMembershipId?<Card>
+            <Text style={s.label}>{pt?'Mover para a organização':'Move to organization'}</Text>
+            <View style={s.tierRow}>{items.filter(o=>o.id!==org.id).map(dest=><Button key={dest.id} label={dest.name} variant={moveDestOrgId===dest.id?'primary':'secondary'} onPress={()=>selectMoveDestOrg(dest.id)}/>)}</View>
+            <Text style={s.label}>{pt?'Função':'Role'}</Text>
+            <View style={s.tierRow}>{ROLES.map(role=><Button key={role} label={role} variant={moveRole===role?'primary':'secondary'} onPress={()=>setMoveRole(role)}/>)}</View>
+            {roleNeedsGyms(moveRole)&&moveDestOrgId?<View><Text style={s.label}>{pt?'Ginásios (opcional, senão sem acesso a nenhum)':'Gyms (optional, otherwise no gym access)'}</Text><View style={s.tierRow}>{destGyms.map(gym=><Button key={gym.id} label={gym.name} variant={moveGymIds.includes(gym.id)?'primary':'secondary'} onPress={()=>toggleGymId(gym.id)}/>)}</View></View>:null}
+            <View style={s.rowButtons}>
+              <Button label={moveBusy?'…':pt?'Confirmar':'Confirm'} disabled={moveBusy||!moveDestOrgId} onPress={()=>confirmMove(org.id)}/>
+              <Button label={pt?'Cancelar':'Cancel'} variant="secondary" disabled={moveBusy} onPress={()=>setMovingMembershipId('')}/>
+            </View>
+          </Card>:null}
+        </View>:null}
       </Card>)}
   </Page>
 }
-const s=StyleSheet.create({row:{flexDirection:'row',gap:spacing.md,alignItems:'center'},rowButtons:{flexDirection:'row',gap:spacing.sm,marginTop:spacing.md},name:{fontSize:18,fontWeight:'900',color:colors.ink},meta:{color:colors.muted,marginTop:3},statsRow:{flexDirection:'row',gap:spacing.md,flexWrap:'wrap',marginTop:spacing.md},stat:{color:colors.inkSoft,fontWeight:'700'},label:{fontWeight:'800',color:colors.inkSoft,marginTop:spacing.lg,marginBottom:6},tierRow:{flexDirection:'row',gap:spacing.sm,flexWrap:'wrap'},error:{color:colors.danger},input:{borderWidth:1,borderColor:colors.line,borderRadius:radii.sm,padding:13,backgroundColor:'#fff'},space:{marginTop:spacing.lg},help:{color:colors.muted,marginTop:spacing.sm}});
+const s=StyleSheet.create({row:{flexDirection:'row',gap:spacing.md,alignItems:'center'},rowButtons:{flexDirection:'row',gap:spacing.sm,marginTop:spacing.md,flexWrap:'wrap'},name:{fontSize:18,fontWeight:'900',color:colors.ink},meta:{color:colors.muted,marginTop:3},statsRow:{flexDirection:'row',gap:spacing.md,flexWrap:'wrap',marginTop:spacing.md},stat:{color:colors.inkSoft,fontWeight:'700'},label:{fontWeight:'800',color:colors.inkSoft,marginTop:spacing.lg,marginBottom:6},tierRow:{flexDirection:'row',gap:spacing.sm,flexWrap:'wrap'},error:{color:colors.danger},input:{borderWidth:1,borderColor:colors.line,borderRadius:radii.sm,padding:13,backgroundColor:'#fff'},space:{marginTop:spacing.lg},help:{color:colors.muted,marginTop:spacing.sm},memberRow:{flexDirection:'row',gap:spacing.md,alignItems:'center',paddingVertical:spacing.sm,borderBottomWidth:1,borderBottomColor:colors.line},memberName:{fontWeight:'800',color:colors.ink},memberMeta:{color:colors.muted,marginTop:2,fontSize:12}});

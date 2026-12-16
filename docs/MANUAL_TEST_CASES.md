@@ -816,6 +816,40 @@ Feature summary: self-registered clients (sign-up → onboarding) and owner-crea
 - **Steps**: In the Owner area, tap "premium" or "gold" on that organization's plan buttons (existing v0.31 mechanism).
 - **Expected result**: Plan tier updates immediately and an audit log entry (`organization.plan_tier_changed_by_owner`) is recorded, same as OWN-4.
 
+## v0.34 — Owner can move a misdirected user and delete the mistaken organization
+
+Feature summary: fixes the common support case where a user signs up thinking they will join their employer's existing gym/chain, but self-registration always creates a brand-new organization instead. The owner can now view any organization's members, move one to the correct organization (with a role and, for non-admin roles, specific gym access), and delete the now-empty mistaken organization - guarded so deletion only succeeds when no real data would be lost.
+
+### MOVE-1 — Owner views an organization's members
+- **Pre-conditions**: Signed in as the platform owner. At least one organization has at least one member.
+- **Steps**: Owner area → tap "View members" on an organization card.
+- **Expected result**: The member list expands showing each member's name, email, and role. Tapping "View members" again collapses it.
+
+### MOVE-2 — Owner moves a misdirected user into the correct organization
+- **Pre-conditions**: A user mistakenly self-registered, creating org "Wrong Gym Ltd" with themselves as `organization_admin`. The correct destination organization "Real Gym Chain" already exists with at least one gym.
+- **Steps**: Owner area → "View members" on "Wrong Gym Ltd" → tap "Move" on that user → pick "Real Gym Chain" as the destination → pick role "technician" → pick the specific gym(s) they should access → Confirm.
+- **Expected result**: The user disappears from "Wrong Gym Ltd"'s member list and "Real Gym Chain"'s member count increases by one. The user's next sign-in resolves them into "Real Gym Chain" with the `technician` role, restricted to the chosen gym(s). An audit log entry (`user.moved_to_organization_by_owner`) is recorded against the destination organization.
+
+### MOVE-3 — Moving a user to an admin/manager role skips gym selection
+- **Steps**: Repeat MOVE-2 but pick role "organization_admin" or "maintenance_manager" as the destination role.
+- **Expected result**: No gym picker is shown (these roles already see every gym in their organization), and the move still succeeds.
+
+### MOVE-4 — Owner deletes the now-empty mistaken organization
+- **Pre-conditions**: "Wrong Gym Ltd" (MOVE-2) has zero members left (the user was moved out) and never had any equipment, work orders, or requests created in it.
+- **Steps**: Owner area → tap "Delete organization" on "Wrong Gym Ltd" → confirm in the prompt.
+- **Expected result**: The organization disappears from the Owner area list entirely. A platform-owner audit trail row is kept internally (`organization.deleted_by_owner`) even though the organization row itself no longer exists.
+
+### MOVE-5 — Deletion is blocked while the organization still has members
+- **Pre-conditions**: An organization with at least one active member.
+- **Steps**: Owner area → tap "Delete organization" on it → confirm.
+- **Expected result**: The deletion fails with a clear error ("Organization still has active members. Move them to another organization first."); the organization is not touched. Move every member out first (MOVE-2), then retry.
+
+### MOVE-6 — Deletion is blocked while the organization still has real data
+- **Pre-conditions**: An organization with zero members but at least one piece of real data (e.g. an equipment/asset record, a work order, or a maintenance request) still attached to it.
+- **Steps**: Owner area → tap "Delete organization" on it → confirm.
+- **Expected result**: The deletion fails with a clear error naming the table that still has data; the organization, and all its data, remain untouched. This protects against accidentally destroying a real client's history.
+
+
 
 
 
