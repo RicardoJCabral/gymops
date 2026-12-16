@@ -14,6 +14,7 @@ import { printQrLabel } from '@/services/qr-print-service';
 import { removeAsset } from '@/services/stabilization-service';
 import { reactivateAsset } from '@/services/asset-reactivation-service';
 import { errorMessage } from '@/lib/error-message';
+import { getPublicReportUrl } from '@/lib/public-url';
 import { useLanguage } from '@/hooks/use-language';
 import { useMembership } from '@/hooks/use-membership';
 import { domainLabel } from '@/i18n/domain-labels';
@@ -53,7 +54,7 @@ export default function AssetDetail() {
     if (!a.archived_at) {
       const q = await getPermanentQrState(id);
       if (q.public_token && Platform.OS === 'web') {
-        setQrUrl(`${window.location.origin}/report/${q.public_token}`);
+        setQrUrl(getPublicReportUrl(q.public_token));
       }
     }
     const assigned = await getAssetChecklistTemplates(id);

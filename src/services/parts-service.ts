@@ -1,6 +1,6 @@
 import { supabase } from '@/lib/supabase';
 export type Part={id:string;organization_id:string;name:string;sku:string|null;supplier:string|null;unit_cost:number;minimum_stock:number;current_stock:number;status:'active'|'inactive';created_at:string;updated_at:string};
-export type PartTransaction={id:string;change_type:'usage'|'restock'|'adjustment';quantity_delta:number;stock_after:number;unit_cost_at_time:number|null;notes:string|null;work_order_number:string|null;created_at:string};
+export type PartTransaction={id:string;change_type:'usage'|'restock'|'adjustment';quantity_delta:number;stock_after:number;unit_cost_at_time:number|null;notes:string|null;work_order_id:string|null;work_order_number:string|null;created_at:string};
 export function isLowStock(p:Pick<Part,'current_stock'|'minimum_stock'>){return p.current_stock<=p.minimum_stock}
 export async function listParts(){const{data,error}=await supabase.from('parts').select('id,organization_id,name,sku,supplier,unit_cost,minimum_stock,current_stock,status,created_at,updated_at').order('name');if(error)throw error;return(data??[]) as Part[]}
 export async function getPart(id:string){const{data,error}=await supabase.from('parts').select('id,organization_id,name,sku,supplier,unit_cost,minimum_stock,current_stock,status,created_at,updated_at').eq('id',id).single();if(error)throw error;return data as Part}

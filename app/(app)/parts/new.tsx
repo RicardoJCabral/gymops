@@ -11,5 +11,5 @@ return <Page><Header eyebrow="GYMOPS" title={pt?'Nova peça':'New part'} subtitl
 <Text style={s.label}>{pt?'Stock mínimo':'Minimum stock'}</Text><TextInput value={minimumStock} onChangeText={setMinimumStock} keyboardType="decimal-pad" style={s.in}/>
 <Text style={s.label}>{pt?'Stock inicial':'Initial stock'}</Text><TextInput value={initialStock} onChangeText={setInitialStock} keyboardType="decimal-pad" style={s.in}/>
 {error?<Text style={s.error}>{error}</Text>:null}
-<Button label={pt?'Guardar':'Save'} disabled={!valid||busy} onPress={save}/></Card></Page>}
-const s=StyleSheet.create({label:{fontWeight:'800',color:colors.inkSoft,marginTop:spacing.sm},in:{borderWidth:1,borderColor:colors.line,borderRadius:radii.sm,padding:12,marginTop:4},error:{color:colors.danger,marginTop:spacing.sm,fontWeight:'700'}});
+<View style={s.submit}><Button label={pt?'Guardar':'Save'} disabled={!valid||busy} onPress={save}/></View></Card></Page>}
+const s=StyleSheet.create({label:{fontWeight:'800',color:colors.inkSoft,marginTop:spacing.sm},in:{borderWidth:1,borderColor:colors.line,borderRadius:radii.sm,padding:12,marginTop:4},submit:{marginTop:spacing.lg},error:{color:colors.danger,marginTop:spacing.sm,fontWeight:'700'}});

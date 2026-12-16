@@ -4,6 +4,7 @@ import { Platform, StyleSheet, Text, View } from 'react-native';
 import { Button, Card, Header, LoadingState, Page } from '@/components/ui';
 import { getWorkspace } from '@/services/asset-service';
 import { getGymPermanentQrs, type GymQr } from '@/services/bulk-qr-service';
+import { getPublicReportUrl } from '@/lib/public-url';
 import { useLanguage } from '@/hooks/use-language';
 import { colors, spacing } from '@/theme/tokens';
 
@@ -32,7 +33,7 @@ export default function PrintQrs() {
         {rows.map((x) => x.public_token ? (
           <Card key={x.asset_id}>
             <View style={s.label}>
-              <QRCode value={`${window.location.origin}/report/${x.public_token}`} size={165} />
+              <QRCode value={getPublicReportUrl(x.public_token)} size={165} />
               <Text style={s.name}>{x.asset_name}</Text>
               <Text style={s.code}>{x.asset_code}</Text>
             </View>

@@ -914,6 +914,38 @@ Feature summary: the "Delete organization" button previously did nothing on the 
 - **Steps**: Open the Checklists screen → look at the "New checklist" card (name field, description field, "Create checklist" button).
 - **Expected result**: There is clear visible vertical spacing between the two text fields and between the description field and the "Create checklist" button - they are no longer visually cramped together.
 
+## v0.38 — QR scan 404 fix, clickable part transaction references, consistent form spacing, and two more broken (Alert.alert) buttons fixed
+
+Feature summary: scanning a printed equipment QR code with a phone opened a 404 page, because the generated link used only the site's domain and dropped the app's GitHub Pages subpath. A part's transaction history listed the Work Order each part was used on but gave no way to open it. Several other forms (Parts, SLA, Notification rules) had the same "Save button touching the control above it" spacing issue already fixed for Checklists in v0.37. Finally, "Reopen work order" and "Resend e-mail" (work report) also silently did nothing, for the same `Alert.alert`-is-a-no-op-on-web reason fixed for "Delete organization" in v0.37.
+
+### QR-1 — Scanning a printed/displayed equipment QR code opens the report page, not a 404
+- **Pre-conditions**: An equipment item with a permanent QR code (Equipment → asset detail, or Print all QR codes), viewed on the deployed web build (not local dev).
+- **Steps**: With a phone's camera or QR scanner app, scan the QR code shown on the asset detail screen (or on a printed label from "Print all QR codes").
+- **Expected result**: The phone opens the public "Report a problem" page for that exact asset - no 404.
+
+### QR-2 — Printed/displayed QR URL includes the app's hosting subpath
+- **Steps**: Open an asset's detail screen → look at the text shown under its QR code (the raw URL).
+- **Expected result**: The URL includes the app's subpath (e.g. `.../gymops/app/report/<token>`), not just the bare domain followed directly by `/report/...`.
+
+### PARTS-WO-1 — Part transaction history links to the Work Order it was used on
+- **Pre-conditions**: A part that has been consumed on at least one Work Order (Work order → cost panel → use part from stock).
+- **Steps**: Go to Parts → open that part → scroll to "Transaction history" → tap the Work Order reference (e.g. "WO-123") shown next to a "usage" transaction.
+- **Expected result**: The app navigates directly to that Work Order's detail screen.
+
+### SPACING-1 — Save/Create buttons have breathing room everywhere, not just Checklists
+- **Steps**: Open each of: Parts → edit an existing part (status toggle above "Save"); Parts → "New part"; SLA targets (any priority card); Notification rules (create/edit a rule, with "Rule active" toggled).
+- **Expected result**: In every case there is clear visible vertical spacing between the last field/toggle and the Save/Create button - none of them are visually touching.
+
+### REOPEN-1 — "Reopen work order" button now visibly reacts and works
+- **Pre-conditions**: Signed in as a manager/admin. A completed Work Order (locked for edits), viewed on the deployed web build.
+- **Steps**: Open the completed Work Order → tap "Reopen".
+- **Expected result**: Previously nothing happened. Now an inline confirmation appears in the same card ("Are you sure? The technician will be able to edit this work order again.") with "Reopen" and "Cancel" buttons. Tapping "Reopen" reopens the work order (it becomes editable again); tapping "Cancel" dismisses the prompt without changing anything.
+
+### RESEND-1 — "Resend e-mail" (work report) button now visibly reacts and works
+- **Pre-conditions**: A Work Order whose work report e-mail has already been sent once (Costs & Work Report → "Send Work Report" used previously), viewed on the deployed web build.
+- **Steps**: Enter a recipient e-mail again and tap "Send Work Report" a second time.
+- **Expected result**: Previously nothing happened. Now an inline confirmation appears ("A work report e-mail has already been sent for this work order. Send again?") with "Send again" and "Cancel" buttons. Tapping "Send again" re-sends the e-mail and shows "Work Report sent"; tapping "Cancel" dismisses the prompt without sending anything.
+
 
 
 

@@ -391,7 +391,7 @@ ok('Profile screen hides the Dashboard personalization card from technicians and
 
 const costPanelV029=src('src/components/work-order-cost-panel.tsx');
 ok('Work order cost panel pre-fills the labor hourly rate from the technician profile and exposes an imperative handle to auto-send the work report',/setRate\(r=>r\|\|\(p\.hourly_rate/.test(costPanelV029)&&/WorkOrderCostPanelHandle/.test(costPanelV029)&&/useImperativeHandle\(ref,\(\)=>\(\{sendReportIfNeeded/.test(costPanelV029));
-ok('Work order cost panel asks for confirmation before re-sending an already-sent work report',/reportSent/.test(costPanelV029)&&/Alert\.alert\(/.test(costPanelV029)&&/already been sent/.test(costPanelV029));
+ok('Work order cost panel asks for confirmation before re-sending an already-sent work report',/reportSent/.test(costPanelV029)&&/confirmResend/.test(costPanelV029)&&/already been sent/.test(costPanelV029));
 
 const workOrderDetailV029=src('app/(app)/work-orders/[id].tsx');
 ok('Completing a work order auto-sends the work report if it was not already sent',/costPanelRef\.current\?\.sendReportIfNeeded\(\)/.test(workOrderDetailV029)&&/onPress={completeWork}/.test(workOrderDetailV029));
@@ -420,7 +420,7 @@ ok('Admin dashboard gates metrics/links by the org plan tier in addition to role
 
 const workOrderDetailV0301=src('app/(app)/work-orders/[id].tsx');
 ok('Work order detail derives a locked flag once the WO is completed/cancelled and gates checklist, photos and cost-panel edits by it',/const locked=\['completed','cancelled'\]\.includes\(item\.status\)/.test(workOrderDetailV0301)&&/assignedTech&&!locked&&checklist\.map/.test(workOrderDetailV0301)&&/canEdit=\{assignedTech&&!locked\}/.test(workOrderDetailV0301)&&/assignedTech&&!locked\?<><Button label=\{photoBusy/.test(workOrderDetailV0301));
-ok('Work order detail shows a locked-state notice to the technician and a manager-only Reopen control calling reopenWorkOrder',/reopenWorkOrder\}from '@\/services\/wo-correctness-service'/.test(workOrderDetailV0301)&&/assignedTech&&locked\?<Card>/.test(workOrderDetailV0301)&&/manager&&locked\?<Card>/.test(workOrderDetailV0301)&&/onPress:reopen/.test(workOrderDetailV0301));
+ok('Work order detail shows a locked-state notice to the technician and a manager-only Reopen control calling reopenWorkOrder',/reopenWorkOrder\}from '@\/services\/wo-correctness-service'/.test(workOrderDetailV0301)&&/assignedTech&&locked\?<Card>/.test(workOrderDetailV0301)&&/manager&&locked\?<Card>/.test(workOrderDetailV0301)&&/onPress=\{reopen\}/.test(workOrderDetailV0301));
 
 const woLockMigration=src('supabase/migrations/20261207090000_v030_wo_lock_after_completion.sql');
 ok('v0.30.1 migration blocks checklist answers once the work order is completed/cancelled',/complete_checklist_item\(target_work_order uuid,target_item uuid,value jsonb,client_operation_id text default null\)/.test(woLockMigration)&&/if w\.status in \('completed','cancelled'\) then raise exception 'This work order is locked\. Ask an admin to reopen it to make changes\.';end if;/.test(woLockMigration));
@@ -539,5 +539,26 @@ ok('Owner screen has a Deleted organizations section listing soft-deleted orgs w
 const checklistsScreenV037=src('app/(app)/checklists/index.tsx');
 ok('Checklist required/optional toggle is a clearly interactive pill-style switch (not plain text), with a distinct on/off visual state',/accessibilityRole="switch"/.test(checklistsScreenV037)&&/requiredToggleOn/.test(checklistsScreenV037)&&/requiredToggleOff/.test(checklistsScreenV037));
 ok('Checklist create-form adds spacing between its inputs and the create button',/createForm:\{gap:spacing\.md\}/.test(checklistsScreenV037)&&/<View style=\{s\.createForm\}>/.test(checklistsScreenV037));
+
+const publicUrlLib=src('src/lib/public-url.ts');
+ok('getPublicReportUrl builds QR/report links through the configured Expo Router baseUrl (e.g. GitHub Pages "/gymops/app" subpath) instead of raw window.location.origin, so scanning a printed QR code never 404s',/Constants\.expoConfig\?\.experiments\?\.baseUrl/.test(publicUrlLib)&&/export function getPublicReportUrl/.test(publicUrlLib));
+const equipmentDetailV38=src('app/(app)/equipment/[id].tsx');
+ok('Equipment detail QR uses getPublicReportUrl instead of a bare window.location.origin concatenation',/getPublicReportUrl\(q\.public_token\)/.test(equipmentDetailV38)&&!/\$\{window\.location\.origin\}\/report\//.test(equipmentDetailV38));
+const printQrsV38=src('app/(app)/equipment/print-qrs.tsx');
+ok('Bulk print-QRs screen uses getPublicReportUrl instead of a bare window.location.origin concatenation',/getPublicReportUrl\(x\.public_token\)/.test(printQrsV38)&&!/\$\{window\.location\.origin\}\/report\//.test(printQrsV38));
+
+const partTxMigrationV38=src('supabase/migrations/20261216160000_v038_part_transaction_work_order_link.sql');
+ok('v0.38 migration adds work_order_id to get_part_transactions so the UI can navigate to the referenced work order',/drop function if exists public\.get_part_transactions\(uuid\);/.test(partTxMigrationV38)&&/create or replace function public\.get_part_transactions\(target_part uuid\)/.test(partTxMigrationV38)&&/returns table\(id uuid,change_type text,quantity_delta numeric,stock_after numeric,unit_cost_at_time numeric,notes text,work_order_id uuid,work_order_number text,created_at timestamptz\)/.test(partTxMigrationV38));
+const partsServiceV38=src('src/services/parts-service.ts');
+ok('PartTransaction type carries work_order_id for navigation',/work_order_id:string\|null/.test(partsServiceV38));
+const partsDetailV38=src('app/(app)/parts/[id].tsx');
+ok('Part detail transaction history links the work order reference to its work order detail screen',/router\.push\(`\/\(app\)\/work-orders\/\$\{t\.work_order_id\}`/.test(partsDetailV38));
+ok('Part detail Save button has breathing room below the active\\/inactive status toggle instead of touching it',/submit:\{marginTop:spacing\.lg\}/.test(partsDetailV38)&&/<View style=\{s\.submit\}><Button label=\{pt\?'Guardar':'Save'\}/.test(partsDetailV38));
+
+const woDetailV38=src('app/(app)/work-orders/[id].tsx');
+ok('Reopen work order no longer relies on Alert.alert (a no-op on web) for its confirmation, using an inline confirm panel instead',/setReopenConfirm\(true\)/.test(woDetailV38)&&/setReopenError/.test(woDetailV38)&&!/Alert\.alert\(pt\?'Reabrir ordem de trabalho\?':'Reopen work order\?'/.test(woDetailV38));
+
+const costPanelV38=src('src/components/work-order-cost-panel.tsx');
+ok('Work report resend confirmation no longer relies on Alert.alert (a no-op on web), using an inline confirm panel instead',/setConfirmResend\(true\)/.test(costPanelV38)&&!/Alert\.alert\('Send again\?'/.test(costPanelV38)&&!/\bAlert\b/.test(costPanelV38));
 
 console.log(`\nQuality contracts: ${passes} passed, ${failures} failed.`);if(failures)process.exit(1);
