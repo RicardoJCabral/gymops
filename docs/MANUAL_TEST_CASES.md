@@ -849,6 +849,29 @@ Feature summary: fixes the common support case where a user signs up thinking th
 - **Steps**: Owner area → tap "Delete organization" on it → confirm.
 - **Expected result**: The deletion fails with a clear error naming the table that still has data; the organization, and all its data, remain untouched. This protects against accidentally destroying a real client's history.
 
+## v0.36 — The platform owner's support session never appears as a regular user
+
+Feature summary: when the owner creates a new client organization and then "enters" it (e.g. to set up its first gym or verify it), they receive a temporary, tagged support-access membership. This membership must stay invisible wherever real team members are listed - it is not a real user.
+
+### HIDE-1 — A freshly created organization has an empty user list
+- **Pre-conditions**: Owner area → create a new client organization (new org + first gym).
+- **Steps**: Owner area → "Enter environment" on the new organization → go to "Team & access" (Users).
+- **Expected result**: The Users list is empty. The owner's own account does not appear, even though they are technically "inside" this organization right now.
+
+### HIDE-2 — Inviting or moving a real user makes them show up normally
+- **Steps**: From inside the new organization (HIDE-1), invite a real user, or use the Owner area to move an existing user into this organization.
+- **Expected result**: The invited/moved user appears in the Users list and in the Owner area's "View members" list for this organization. The owner's own support-session row still does not appear.
+
+### HIDE-3 — Owner area's member list and move screen never show the owner's own support session
+- **Pre-conditions**: Owner is currently "inside" a client organization (support session active).
+- **Steps**: Owner area → "View members" on that organization.
+- **Expected result**: Only real users (if any) are listed; the owner's own account is never shown as a movable/listable member.
+
+### HIDE-4 — Deleting an organization the owner is currently inside works without manual cleanup
+- **Pre-conditions**: A mistakenly-created organization with zero real members, but the owner currently has an active support session inside it (so a `granted_by_owner` membership technically exists).
+- **Steps**: Owner area → "Delete organization" → confirm.
+- **Expected result**: Deletion succeeds (the support-session membership no longer blocks the "still has active members" guard and is cleaned up automatically as part of deletion).
+
 
 
 
