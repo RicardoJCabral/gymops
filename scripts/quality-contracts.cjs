@@ -436,4 +436,34 @@ ok('Sign-in screen offers a way back to the marketing site via browser history (
 const catalogV0302=src('src/i18n/catalog.ts');
 ok('Translation catalog has a backToSite key in both languages',/backToSite:'/.test(catalogV0302)&&(catalogV0302.match(/backToSite:'/g)||[]).length>=2);
 
+const ownerMigrationV031=src('supabase/migrations/20261215090000_v031_platform_owner_backoffice.sql');
+ok('v0.31 migration adds a manually-set is_platform_owner flag to profiles plus a security-definer check function',/alter table public\.profiles add column if not exists is_platform_owner boolean not null default false/.test(ownerMigrationV031)&&/create or replace function public\.am_i_platform_owner\(\)/.test(ownerMigrationV031)&&/select coalesce\(\(select p\.is_platform_owner from public\.profiles p where p\.id=auth\.uid\(\)\),false\)/.test(ownerMigrationV031));
+ok('v0.31 migration drops and recreates get_my_profile to also surface is_platform_owner',/drop function if exists public\.get_my_profile\(\)/.test(ownerMigrationV031)&&/returns table\(id uuid,email text,full_name text,phone_country_code text,phone text,preferred_language text,role public\.membership_role,organization_name text,status public\.record_status,fiscal_number text,hourly_rate numeric,org_plan_tier text,is_platform_owner boolean\)/.test(ownerMigrationV031));
+ok('v0.31 migration adds an owner-only cross-org list RPC and a plan-tier update RPC, both gated by am_i_platform_owner',/create or replace function public\.list_organizations_for_owner\(\)/.test(ownerMigrationV031)&&/create or replace function public\.set_organization_plan_tier\(target_org uuid,new_plan_tier text\)/.test(ownerMigrationV031)&&(ownerMigrationV031.match(/if not public\.am_i_platform_owner\(\) then raise exception 'Not authorized'; end if;/g)||[]).length>=2);
+
+const ownerServiceV031=src('src/services/owner-service.ts');
+ok('Owner service wraps the list_organizations_for_owner and set_organization_plan_tier RPCs',/supabase\.rpc\('list_organizations_for_owner'\)/.test(ownerServiceV031)&&/supabase\.rpc\('set_organization_plan_tier',\{target_org:targetOrg,new_plan_tier:newPlanTier\}\)/.test(ownerServiceV031));
+
+const ownerScreenV031=src('app/(app)/owner/index.tsx');
+ok('Owner screen lists organizations with gym/member/work-order counts and lets the owner change plan tier',/listOrganizationsForOwner/.test(ownerScreenV031)&&/setOrganizationPlanTier\(org\.id,tier\)/.test(ownerScreenV031)&&/TIERS\.map\(tier=>/.test(ownerScreenV031));
+
+const profileScreenV031=src('app/(app)/profile/index.tsx');
+ok('Profile screen exposes an owner-only entry point into the Owner area, gated by profile.is_platform_owner',/profile\?\.is_platform_owner\?<Card>/.test(profileScreenV031)&&/router\.push\('\/\(app\)\/owner' as never\)/.test(profileScreenV031));
+
+const profileServiceV031=src('src/services/profile-service.ts');
+ok('MyProfile type carries is_platform_owner so the client can gate the Owner area entry point',/is_platform_owner:boolean\}/.test(profileServiceV031));
+
+const appJsonV031=src('app.json');
+ok('app.json configures a GitHub Pages subpath baseUrl and SPA (single) web output for static hosting',/"baseUrl": "\/gymops\/app"/.test(appJsonV031)&&/"output": "single"/.test(appJsonV031));
+
+const packageJsonV031=src('package.json');
+ok('package.json adds an export:web script to build the static web bundle for GitHub Pages',/"export:web": "expo export --platform web --output-dir dist\/app"/.test(packageJsonV031));
+
+const deployPagesWorkflowV031=src('.github/workflows/deploy-pages.yml');
+ok('A GitHub Actions workflow builds the quality gate + web export + marketing page and deploys them together to GitHub Pages',/npx expo export --platform web --output-dir dist\/app/.test(deployPagesWorkflowV031)&&/cp marketing\/index\.html dist\/index\.html/.test(deployPagesWorkflowV031)&&/actions\/deploy-pages@v4/.test(deployPagesWorkflowV031));
+ok('The Pages deploy workflow copies index.html to 404.html under the app export so client-side deep links do not 404 on GitHub Pages',/cp dist\/app\/index\.html dist\/app\/404\.html/.test(deployPagesWorkflowV031));
+
+const marketingIndexV031=src('marketing/index.html');
+ok('Marketing page resolves the login link at runtime: localhost:8081 for local file:// dev, a relative app/sign-in path once hosted',/var href = location\.protocol === 'file:' \? 'http:\/\/localhost:8081\/sign-in' : 'app\/sign-in'/.test(marketingIndexV031)&&/id="login-link-pt"/.test(marketingIndexV031)&&/id="login-link-en"/.test(marketingIndexV031));
+
 console.log(`\nQuality contracts: ${passes} passed, ${failures} failed.`);if(failures)process.exit(1);

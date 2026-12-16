@@ -735,6 +735,38 @@ Four related features delivered together: (1) dashboard tile reordering, (2) per
 - **Steps**: From `marketing/index.html`, click the login icon (per MK-4) to reach the sign-in screen. On the sign-in screen, click "← Voltar ao site"/"← Back to gymops.app" below the account-creation link.
 - **Expected result**: The browser navigates back to `marketing/index.html` (browser-history back). If the sign-in screen was opened with no prior history (e.g. a fresh tab), it instead falls back to the app's own home route.
 
+## v0.31 — Platform-owner backoffice + free GitHub Pages hosting
+
+Feature summary: the app owner (not a member of any organization) can now see every organization/subscription in one place to give support, and the app is published for free on GitHub Pages so gyms can be invited to try it without any hosting cost.
+
+### OWN-1 — Owner flag must be set manually; regular users never see the Owner area
+- **Pre-conditions**: A regular user (any role) signed in, `profiles.is_platform_owner` is `false` (the default).
+- **Steps**: Go to Profile.
+- **Expected result**: No "Owner area" card appears anywhere on the Profile screen. Navigating directly to `/(app)/owner` still loads the screen shell (routing is not blocked client-side) but `list_organizations_for_owner`/`set_organization_plan_tier` both fail server-side with "Not authorized" since `am_i_platform_owner()` returns `false` for this user, so no data/ actions actually succeed.
+
+### OWN-2 — Granting the owner flag (manual, SQL-only)
+- **Steps**: As a Supabase project admin, run `update public.profiles set is_platform_owner=true where email='<owner email>';` directly in the SQL editor (there is intentionally no UI/RPC to self-grant this).
+- **Expected result**: The next time that user loads Profile, a new "Owner area" card appears with a "View organizations" button.
+
+### OWN-3 — Owner can view every organization with usage counts
+- **Pre-conditions**: Signed in as the platform owner (OWN-2). At least two organizations exist with different plan tiers.
+- **Steps**: Profile → "View organizations".
+- **Expected result**: Every organization in the system is listed (not just ones the owner is a member of), each showing its status badge, gym count, active member count, and work-order count, plus three plan buttons (free/premium/gold) with the current plan highlighted.
+
+### OWN-4 — Owner can change an organization's plan tier
+- **Steps**: On the Owner area list, tap a different plan button (e.g. "gold") on an organization currently on "free".
+- **Expected result**: The button updates to show "gold" highlighted after a brief reload; an audit log entry (`organization.plan_tier_changed_by_owner`) is recorded for that organization. Members of that organization immediately see plan-gated features (per existing `org_plan_tier` gating) unlock the next time they load a screen that checks it.
+
+### HOST-1 — GitHub Pages serves both the marketing site and the app
+- **Pre-conditions**: The `Deploy to GitHub Pages` workflow has run successfully on `main` and GitHub Pages is enabled for the repo (Settings → Pages → Source: "GitHub Actions" — a one-time manual step).
+- **Steps**: Open `https://ricardojcabral.github.io/gymops/` in a browser.
+- **Expected result**: The marketing page loads at the root. Clicking the login icon navigates to `https://ricardojcabral.github.io/gymops/app/sign-in` (no `localhost` link, since the page is no longer opened via `file://`) and the live Expo web app loads there, backed by the real Supabase project via the workflow's secrets.
+
+### HOST-2 — Deep links into the hosted app work after a refresh
+- **Steps**: While signed in on the hosted app (HOST-1), navigate to any inner route (e.g. Work Orders), then hard-refresh the browser (F5) on that URL.
+- **Expected result**: The page reloads correctly instead of showing a GitHub Pages 404 — the workflow publishes a `404.html` copy of `index.html` under the app's subpath specifically so GitHub Pages' static-hosting fallback hands the request back to the SPA router.
+
+
 
 
 

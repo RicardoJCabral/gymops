@@ -123,8 +123,11 @@ export default function Profile(){
       <Text style={s.section}>{language==='pt-PT'?'Painel':'Dashboard'}</Text>
       <Text style={s.help}>{language==='pt-PT'?'Escolha o que quer ver no painel principal. Pode reordenar os blocos a partir do botão Personalizar no painel.':'Choose what you want to see on the main dashboard. You can reorder tiles from the Customize button on the dashboard.'}</Text>
       {visibleTileIds.map(id=><View key={id} style={s.toggleRow}><Text style={s.toggleLabel}>{DASHBOARD_TILE_LABELS[id][language==='pt-PT'?'pt':'en']}</Text><Switch value={!hiddenTiles.includes(id)} onValueChange={()=>toggleTile(id)}/></View>)}
-    </Card>}
-    <Button label={copy.signOut} variant="danger" onPress={async()=>{await signOut();router.replace('/')}}/>
+    </Card>}    {profile?.is_platform_owner?<Card>
+      <Text style={s.section}>{language==='pt-PT'?'Área do dono':'Owner area'}</Text>
+      <Text style={s.help}>{language==='pt-PT'?'Veja todas as organizações e altere o plano de subscrição para dar suporte.':'View every organization and change its subscription plan to give support.'}</Text>
+      <Button label={language==='pt-PT'?'Ver organizações':'View organizations'} variant="secondary" onPress={()=>router.push('/(app)/owner' as never)}/>
+    </Card>:null}    <Button label={copy.signOut} variant="danger" onPress={async()=>{await signOut();router.replace('/')}}/>
     {message?<Text style={s.success}>{message}</Text>:null}
     {error?<Text accessibilityRole="alert" selectable style={s.error}>{error}</Text>:null}
   </Page>

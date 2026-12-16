@@ -29,7 +29,8 @@
       ]
     ],
     "experiments": {
-      "typedRoutes": true
+      "typedRoutes": true,
+      "baseUrl": "/gymops/app"
     },
     "ios": {
       "supportsTablet": true,
@@ -39,7 +40,8 @@
       "package": "com.gymops.app"
     },
     "web": {
-      "bundler": "metro"
+      "bundler": "metro",
+      "output": "single"
     }
   }
 }
