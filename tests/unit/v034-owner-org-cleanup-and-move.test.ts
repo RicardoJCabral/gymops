@@ -39,14 +39,19 @@ describe('v0.34 owner org cleanup and user move contract', () => {
     await expect(ownerMoveUserToOrganization({ membershipId: 'm1', destinationOrgId: 'org-2', newRole: 'technician' })).rejects.toThrow('Membership not found');
   });
 
-  it('ownerDeleteOrganization forwards the target org', async () => {
+  it('ownerDeleteOrganization forwards the target org and the typed confirmation name', async () => {
     mocks.rpcMock.mockResolvedValue({ data: null, error: null });
-    await ownerDeleteOrganization('org-1');
-    expect(mocks.rpcMock).toHaveBeenCalledWith('owner_delete_organization', { target_org_id: 'org-1' });
+    await ownerDeleteOrganization('org-1', 'Wrong Gym Ltd');
+    expect(mocks.rpcMock).toHaveBeenCalledWith('owner_delete_organization', { target_org_id: 'org-1', confirm_name: 'Wrong Gym Ltd' });
   });
 
   it('ownerDeleteOrganization throws on RPC error (e.g. organization still has data)', async () => {
     mocks.rpcMock.mockResolvedValue({ data: null, error: new Error('Organization still has active members. Move them to another organization first.') });
-    await expect(ownerDeleteOrganization('org-1')).rejects.toThrow('Organization still has active members');
+    await expect(ownerDeleteOrganization('org-1', 'Wrong Gym Ltd')).rejects.toThrow('Organization still has active members');
+  });
+
+  it('ownerDeleteOrganization throws when the confirmation name does not match', async () => {
+    mocks.rpcMock.mockResolvedValue({ data: null, error: new Error('Confirmation name does not match the organization name') });
+    await expect(ownerDeleteOrganization('org-1', 'typo')).rejects.toThrow('Confirmation name does not match');
   });
 });

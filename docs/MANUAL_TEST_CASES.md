@@ -836,8 +836,8 @@ Feature summary: fixes the common support case where a user signs up thinking th
 
 ### MOVE-4 — Owner deletes the now-empty mistaken organization
 - **Pre-conditions**: "Wrong Gym Ltd" (MOVE-2) has zero members left (the user was moved out) and never had any equipment, work orders, or requests created in it.
-- **Steps**: Owner area → tap "Delete organization" on "Wrong Gym Ltd" → confirm in the prompt.
-- **Expected result**: The organization disappears from the Owner area list entirely. A platform-owner audit trail row is kept internally (`organization.deleted_by_owner`) even though the organization row itself no longer exists.
+- **Steps**: Owner area → tap "Delete organization" on "Wrong Gym Ltd" → an inline danger panel expands on the card → type the organization's exact name ("Wrong Gym Ltd") into the confirmation field → tap "Delete permanently".
+- **Expected result**: The organization disappears from the main Owner area list. It is not physically removed - it now appears under "Deleted organizations" at the bottom of the page (see v0.37 below) and can be fully restored. An audit trail row (`organization.soft_deleted_by_owner`) is recorded.
 
 ### MOVE-5 — Deletion is blocked while the organization still has members
 - **Pre-conditions**: An organization with at least one active member.
@@ -869,12 +869,50 @@ Feature summary: when the owner creates a new client organization and then "ente
 
 ### HIDE-4 — Deleting an organization the owner is currently inside works without manual cleanup
 - **Pre-conditions**: A mistakenly-created organization with zero real members, but the owner currently has an active support session inside it (so a `granted_by_owner` membership technically exists).
-- **Steps**: Owner area → "Delete organization" → confirm.
+- **Steps**: Owner area → "Delete organization" → type the organization's exact name to confirm → "Delete permanently".
 - **Expected result**: Deletion succeeds (the support-session membership no longer blocks the "still has active members" guard and is cleaned up automatically as part of deletion).
 
+## v0.37 — Safer, reversible organization deletion + clearer checklist item toggle + checklist form spacing
 
+Feature summary: the "Delete organization" button previously did nothing on the deployed web build, because it relied on `Alert.alert`, which `react-native-web` implements as a no-op. It is now an inline, in-page confirmation that requires typing the organization's exact name, and deletion itself is now a reversible **soft delete** - nothing is ever physically removed, so a new "Deleted organizations" section lets the owner review and fully restore any soft-deleted organization. Also: the checklist item required/optional control is now a clearly interactive pill-style switch instead of plain colored text, and the checklist creation form has proper spacing between its fields and the "Create checklist" button.
 
+### DELORG-1 — Delete button now visibly reacts and demands explicit confirmation
+- **Pre-conditions**: Signed in as the platform owner, viewing the Owner area on the deployed web build (not just the dev/native build).
+- **Steps**: Tap "Delete organization" on any organization card.
+- **Expected result**: Previously nothing happened. Now a red/danger confirmation panel expands inline on that organization's card, showing its current gym/member/work-order counts and a text field asking the owner to type the organization's exact name.
 
+### DELORG-2 — Typing the wrong name keeps the delete button disabled
+- **Steps**: In the panel from DELORG-1, type anything other than the organization's exact name (e.g. a typo, partial name, or leave it blank).
+- **Expected result**: The "Delete permanently" button stays disabled no matter what is typed, unless the text matches exactly (case-sensitive, no extra spaces).
+
+### DELORG-3 — Typing the exact name and confirming soft-deletes the organization
+- **Pre-conditions**: An organization with zero members and zero business data (per the existing MOVE-5/MOVE-6 guards, still enforced).
+- **Steps**: Type the organization's exact name → tap "Delete permanently".
+- **Expected result**: The organization disappears from the main Owner area list. No error about members/data appears (since there is none). The RPC also re-validates the typed name server-side even if the UI were somehow bypassed.
+
+### DELORG-4 — Deleted organization appears in "Deleted organizations" with full details
+- **Pre-conditions**: Continue from DELORG-3.
+- **Steps**: Scroll to the bottom of the Owner area → tap "View" next to "Deleted organizations".
+- **Expected result**: The just-deleted organization is listed, showing its name, the deletion date/time, the owner's own email as the one who deleted it, and its (zero) gym count.
+
+### DELORG-5 — Restoring a deleted organization brings it back completely
+- **Pre-conditions**: Continue from DELORG-4.
+- **Steps**: Tap "Restore" on the deleted organization.
+- **Expected result**: The organization disappears from "Deleted organizations" and reappears in the main Owner area list, with its original gyms/areas intact (nothing was ever actually removed). It can be entered, have members added, etc. exactly as before deletion.
+
+### DELORG-6 — Deletion is still blocked by members/data guards (regression of MOVE-5/MOVE-6)
+- **Pre-conditions**: An organization with at least one active member, or at least one real data row (equipment, work order, request, etc.).
+- **Steps**: Type the organization's exact name → tap "Delete permanently".
+- **Expected result**: A clear error appears (same wording as MOVE-5/MOVE-6) and the organization is **not** soft-deleted; it remains visible in the main list, untouched.
+
+### CHECK-1 — Checklist item required/optional control looks and feels like a switch
+- **Pre-conditions**: Signed in as an org admin/maintenance manager with at least one inspection checklist template open for editing.
+- **Steps**: Open a checklist template → look at the required/optional control next to each item.
+- **Expected result**: Instead of plain colored text, each item shows a rounded pill with a small circular indicator (filled with a checkmark when "Required", empty when "Optional") and a distinct background/border color for each state. Tapping it toggles the state and the visual immediately reflects the new state.
+
+### CHECK-2 — Spacing between the create-checklist form fields and the button
+- **Steps**: Open the Checklists screen → look at the "New checklist" card (name field, description field, "Create checklist" button).
+- **Expected result**: There is clear visible vertical spacing between the two text fields and between the description field and the "Create checklist" button - they are no longer visually cramped together.
 
 
 
