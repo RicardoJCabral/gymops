@@ -793,6 +793,30 @@ Feature summary: the platform owner can now create a brand-new client organizati
 - **Steps**: From the Owner area, tap "Enter environment" on that same organization.
 - **Expected result**: No new membership is created (their existing one is reused); exiting afterward does NOT delete that real membership, since it was never owner-granted.
 
+## v0.33 — New clients default to the Free plan (no contract yet)
+
+Feature summary: self-registered clients (sign-up → onboarding) and owner-created clients (SUP-1) no longer start on the most expensive "gold" plan by default. Every new organization now starts on "free" until the platform owner reviews the request and manually confirms/upgrades the plan once a real contract is agreed.
+
+### PLAN-1 — Self-registered client starts on the Free plan
+- **Pre-conditions**: A brand-new email with no existing account.
+- **Steps**: Sign up → confirm the account if required → complete onboarding (organization name + first gym name).
+- **Expected result**: The onboarding screen shows a note that the workspace starts on the Free plan. After onboarding completes, the Owner area (as the platform owner) shows this new organization with plan "free".
+
+### PLAN-2 — Owner-created client also starts on the Free plan
+- **Steps**: Repeat SUP-1 (owner creates a new client from the Owner area).
+- **Expected result**: The new organization card shows plan "free", not "gold".
+
+### PLAN-3 — Existing organizations are unaffected
+- **Pre-conditions**: At least one organization created before this change, currently on "gold" or "premium".
+- **Steps**: Open the Owner area and check that organization's plan badge.
+- **Expected result**: Its plan tier is unchanged (the migration only changes the default for newly-created rows, it does not update any existing organizations.plan_tier values).
+
+### PLAN-4 — Owner upgrades a client once the contract is confirmed
+- **Pre-conditions**: A client currently on "free" (PLAN-1 or PLAN-2).
+- **Steps**: In the Owner area, tap "premium" or "gold" on that organization's plan buttons (existing v0.31 mechanism).
+- **Expected result**: Plan tier updates immediately and an audit log entry (`organization.plan_tier_changed_by_owner`) is recorded, same as OWN-4.
+
+
 
 
 

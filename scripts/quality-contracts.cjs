@@ -492,4 +492,10 @@ ok('Profile screen shows a support-mode banner with an exit action when acting i
 const profileAvatarV032=src('src/components/profile-avatar.tsx');
 ok('Profile avatar renders a distinct color while an owner support session is active',/getMyProfile\(\)\.then\(p=>setSupportMode\(p\.is_owner_support_session\)\)/.test(profileAvatarV032)&&/supportMode&&s\.avatarSupport/.test(profileAvatarV032));
 
+const freePlanMigrationV033=src('supabase/migrations/20261216100000_v033_new_org_defaults_to_free_plan.sql');
+ok('v0.33 migration makes new organizations default to the free plan tier instead of gold, since no contract is agreed yet at self-registration',/alter table public\.organizations alter column plan_tier set default 'free'/.test(freePlanMigrationV033));
+
+const onboardingScreenV033=src('app/onboarding.tsx');
+ok('Onboarding screen tells the client their workspace starts on the Free plan pending a confirmed contract',/starts on the Free plan/.test(onboardingScreenV033));
+
 console.log(`\nQuality contracts: ${passes} passed, ${failures} failed.`);if(failures)process.exit(1);
