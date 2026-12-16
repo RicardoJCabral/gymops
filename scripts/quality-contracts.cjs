@@ -561,4 +561,28 @@ ok('Reopen work order no longer relies on Alert.alert (a no-op on web) for its c
 const costPanelV38=src('src/components/work-order-cost-panel.tsx');
 ok('Work report resend confirmation no longer relies on Alert.alert (a no-op on web), using an inline confirm panel instead',/setConfirmResend\(true\)/.test(costPanelV38)&&!/Alert\.alert\('Send again\?'/.test(costPanelV38)&&!/\bAlert\b/.test(costPanelV38));
 
+const deactivateMigrationV39=src('supabase/migrations/20261216170000_v039_deactivate_deleted_organization_members.sql');
+ok('v0.39 migration scopes get_my_active_membership to non-deleted organizations only, so every RLS primitive (is_org_member/can_access_gym/has_org_role) immediately deactivates members of a soft-deleted organization',/create or replace function public\.get_my_active_membership\(\)/.test(deactivateMigrationV39)&&/join public\.organizations o on o\.id=m\.organization_id\s*where m\.id=selected and m\.user_id=auth\.uid\(\) and m\.status='active' and o\.deleted_at is null/.test(deactivateMigrationV39)&&/join public\.organizations o on o\.id=m\.organization_id\s*where m\.user_id=auth\.uid\(\) and m\.status='active' and o\.deleted_at is null/.test(deactivateMigrationV39));
+ok('v0.39 owner_delete_organization drops the old "zero active members / zero business data anywhere" guards so a real client organization (which always has both) can actually be deleted/deactivated',/drop function if exists public\.owner_delete_organization\(uuid,text\);/.test(deactivateMigrationV39)&&/create or replace function public\.owner_delete_organization\(target_org_id uuid,confirm_name text\)/.test(deactivateMigrationV39)&&!/raise exception 'Organization still has active members/.test(deactivateMigrationV39)&&!/information_schema\.columns/.test(deactivateMigrationV39)&&/update public\.organizations set deleted_at=now\(\),deleted_by=auth\.uid\(\) where id=target_org_id;/.test(deactivateMigrationV39));
+ok('v0.39 migration adds get_my_access_status to distinguish "no organization" from "organization deactivated" for the sign-in flow, bypassing RLS so a deactivated member can still learn why they are blocked',/create or replace function public\.get_my_access_status\(\)/.test(deactivateMigrationV39)&&/returns table\(has_active_membership boolean,organization_deactivated boolean\)/.test(deactivateMigrationV39)&&/grant execute on function public\.get_my_access_status\(\) to authenticated;/.test(deactivateMigrationV39));
+
+const membershipServiceV39=src('src/services/membership-service.ts');
+ok('membership-service exposes getMyAccessStatus wrapping the get_my_access_status RPC',/export async function getMyAccessStatus\(\)/.test(membershipServiceV39)&&/supabase\.rpc\('get_my_access_status'\)/.test(membershipServiceV39));
+
+const authProviderV39=src('src/providers/auth-provider.tsx');
+ok('AuthProvider resolves membership status through getMyAccessStatus instead of a raw memberships table read, and signs the user out immediately with organizationDeactivated=true when their organization was deactivated',/getMyAccessStatus/.test(authProviderV39)&&/organizationDeactivated/.test(authProviderV39)&&/if \(status\.organizationDeactivated\) \{/.test(authProviderV39)&&/await supabase\.auth\.signOut\(\);/.test(authProviderV39)&&!/from\('memberships'\)\.select\('id'\)/.test(authProviderV39));
+
+const signInScreenV39=src('app/(auth)/sign-in.tsx');
+ok('Sign-in screen checks access status right after authenticating and shows the subscription-deactivated message (instead of navigating into the app) when the organization was deactivated',/const status=await getMyAccessStatus\(\);/.test(signInScreenV39)&&/if\(status\.organizationDeactivated\)\{await signOut\(\);setError\(t\('subscriptionDeactivated'\)\);return\}/.test(signInScreenV39));
+ok('Sign-in screen also shows the subscription-deactivated message when redirected here with ?deactivated=1 (e.g. an already-open session whose organization was deactivated)',/useLocalSearchParams<\{deactivated\?:string\}>\(\)/.test(signInScreenV39)&&/deactivated==='1'\?t\('subscriptionDeactivated'\):''/.test(signInScreenV39));
+
+const indexScreenV39=src('app/index.tsx');
+ok('Root index redirects to sign-in with ?deactivated=1 when the session was signed out due to organization deactivation',/organizationDeactivated\?\{pathname:'\/\(auth\)\/sign-in',params:\{deactivated:'1'\}\}:'\/\(auth\)\/sign-in'/.test(indexScreenV39));
+
+const catalogV39=src('src/i18n/catalog.ts');
+ok('Catalog has an EN/PT subscriptionDeactivated message telling the user to contact support',/subscriptionDeactivated:'Your subscription has been deactivated\. Please contact our support team\.'/.test(catalogV39)&&/subscriptionDeactivated:'A subscri(c|\u00e7)(a|\u00e3)o foi desativada\. Por favor, contacte a equipa de suporte\.'/.test(catalogV39));
+
+const ownerScreenV39=src('app/(app)/owner/index.tsx');
+ok('Owner screen delete-confirmation copy describes immediate member deactivation instead of the old "only possible with zero members/data" wording',/desativado de imediato|deactivates access for every member/.test(ownerScreenV39)&&!/S(o|\u00f3) (e|\u00e9) poss(i|\u00edv)el eliminar se n(a|\u00e3)o tiver membros/.test(ownerScreenV39));
+
 console.log(`\nQuality contracts: ${passes} passed, ${failures} failed.`);if(failures)process.exit(1);

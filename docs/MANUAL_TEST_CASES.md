@@ -886,9 +886,9 @@ Feature summary: the "Delete organization" button previously did nothing on the 
 - **Expected result**: The "Delete permanently" button stays disabled no matter what is typed, unless the text matches exactly (case-sensitive, no extra spaces).
 
 ### DELORG-3 — Typing the exact name and confirming soft-deletes the organization
-- **Pre-conditions**: An organization with zero members and zero business data (per the existing MOVE-5/MOVE-6 guards, still enforced).
+- **Pre-conditions**: Any organization (members/data no longer block deletion as of v0.39 - see DEACT-1).
 - **Steps**: Type the organization's exact name → tap "Delete permanently".
-- **Expected result**: The organization disappears from the main Owner area list. No error about members/data appears (since there is none). The RPC also re-validates the typed name server-side even if the UI were somehow bypassed.
+- **Expected result**: The organization disappears from the main Owner area list. The RPC also re-validates the typed name server-side even if the UI were somehow bypassed.
 
 ### DELORG-4 — Deleted organization appears in "Deleted organizations" with full details
 - **Pre-conditions**: Continue from DELORG-3.
@@ -900,10 +900,10 @@ Feature summary: the "Delete organization" button previously did nothing on the 
 - **Steps**: Tap "Restore" on the deleted organization.
 - **Expected result**: The organization disappears from "Deleted organizations" and reappears in the main Owner area list, with its original gyms/areas intact (nothing was ever actually removed). It can be entered, have members added, etc. exactly as before deletion.
 
-### DELORG-6 — Deletion is still blocked by members/data guards (regression of MOVE-5/MOVE-6)
+### DELORG-6 — Deleting an organization with real members/data now succeeds (superseded by v0.39 - see DEACT-1)
 - **Pre-conditions**: An organization with at least one active member, or at least one real data row (equipment, work order, request, etc.).
 - **Steps**: Type the organization's exact name → tap "Delete permanently".
-- **Expected result**: A clear error appears (same wording as MOVE-5/MOVE-6) and the organization is **not** soft-deleted; it remains visible in the main list, untouched.
+- **Expected result**: Deletion succeeds immediately - no "still has active members"/"still has data" error. The organization moves to "Deleted organizations" and its members are deactivated (see DEACT-1).
 
 ### CHECK-1 — Checklist item required/optional control looks and feels like a switch
 - **Pre-conditions**: Signed in as an org admin/maintenance manager with at least one inspection checklist template open for editing.
@@ -945,6 +945,30 @@ Feature summary: scanning a printed equipment QR code with a phone opened a 404 
 - **Pre-conditions**: A Work Order whose work report e-mail has already been sent once (Costs & Work Report → "Send Work Report" used previously), viewed on the deployed web build.
 - **Steps**: Enter a recipient e-mail again and tap "Send Work Report" a second time.
 - **Expected result**: Previously nothing happened. Now an inline confirmation appears ("A work report e-mail has already been sent for this work order. Send again?") with "Send again" and "Cancel" buttons. Tapping "Send again" re-sends the e-mail and shows "Work Report sent"; tapping "Cancel" dismisses the prompt without sending anything.
+
+## v0.39 — Deleting a real client organization actually works, and deactivates its members' access
+
+Feature summary: v0.37's "Delete organization" refused to run unless the organization had zero active members and zero data anywhere - which no real client organization ever has, so the owner's reports that "Delete organization still does nothing" were correct: it was permanently blocked by design. Deletion no longer requires emptying the organization first. Instead, it immediately deactivates every member's access (they can no longer sign in or use the app, and are shown a dedicated message asking them to contact support) while keeping everything fully intact and reversible via "Deleted organizations" → "Restore", exactly like before.
+
+### DEACT-1 — Deleting an organization with active members/data succeeds immediately
+- **Pre-conditions**: Signed in as the platform owner. A real client organization with at least one active member and some data (equipment, work orders, etc.).
+- **Steps**: Owner area → "Delete organization" on that organization → type its exact name → "Delete permanently".
+- **Expected result**: No "still has active members"/"still has data" error. The organization disappears from the main list and appears under "Deleted organizations", with all its gyms/members/data counts unchanged (nothing is removed).
+
+### DEACT-2 — A deactivated organization's member cannot sign in, and sees the dedicated message
+- **Pre-conditions**: Continue from DEACT-1 (or any already-deleted organization with a real member account). Sign out if currently signed in as that member.
+- **Steps**: On the Sign in screen, enter that member's email/password → "Sign in".
+- **Expected result**: Sign-in is immediately reversed (the member is not taken into the app). A message reading "Your subscription has been deactivated. Please contact our support team." (or the Portuguese equivalent, depending on language) is shown on the sign-in screen instead.
+
+### DEACT-3 — An already-open session is cut off after an organization is deactivated
+- **Pre-conditions**: A member of some organization is already signed in and using the app in one browser tab. In another session, the platform owner deletes that member's organization.
+- **Steps**: In the member's tab, reload the page (or navigate to a new screen that re-resolves their session).
+- **Expected result**: The member is signed out and lands on the sign-in screen showing the same subscription-deactivated message; they can no longer view or modify any data from that organization.
+
+### DEACT-4 — Restoring the organization immediately re-enables its members' access
+- **Pre-conditions**: Continue from DEACT-1/DEACT-2. The organization is still listed under "Deleted organizations".
+- **Steps**: Owner area → "Deleted organizations" → "Restore" on that organization → have the affected member try signing in again.
+- **Expected result**: The member signs in normally and lands on their dashboard exactly as before deletion - no data was lost, no re-invitation is needed.
 
 
 
