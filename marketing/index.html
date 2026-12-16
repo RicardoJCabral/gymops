@@ -192,8 +192,8 @@
           <li><span class="check">✓</span><span data-pt>Atribuição manual de técnicos</span><span data-en>Manual technician assignment</span></li>
           <li><span class="check">✓</span><span data-pt>1 ginásio, utilizadores ilimitados</span><span data-en>1 gym, unlimited users</span></li>
         </ul>
-        <a class="btn btn-secondary" href="#contact" data-pt>Começar grátis</a>
-        <a class="btn btn-secondary" href="#contact" data-en>Start for free</a>
+        <a class="btn btn-secondary" href="#contact" id="signup-link-pt" data-pt>Começar grátis</a>
+        <a class="btn btn-secondary" href="#contact" id="signup-link-en" data-en>Start for free</a>
       </div>
 
       <div class="plan featured">
@@ -308,6 +308,11 @@
     var en = document.getElementById('login-link-en');
     if(pt) pt.setAttribute('href', href);
     if(en) en.setAttribute('href', href);
+    var signupHref = location.protocol === 'file:' ? 'http://localhost:8081/sign-up' : 'app/sign-up';
+    var signupPt = document.getElementById('signup-link-pt');
+    var signupEn = document.getElementById('signup-link-en');
+    if(signupPt) signupPt.setAttribute('href', signupHref);
+    if(signupEn) signupEn.setAttribute('href', signupHref);
   })();
 </script>
 

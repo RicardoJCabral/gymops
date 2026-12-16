@@ -465,6 +465,7 @@ ok('The Pages deploy workflow copies index.html to 404.html under the app export
 
 const marketingIndexV031=src('marketing/index.html');
 ok('Marketing page resolves the login link at runtime: localhost:8081 for local file:// dev, a relative app/sign-in path once hosted',/var href = location\.protocol === 'file:' \? 'http:\/\/localhost:8081\/sign-in' : 'app\/sign-in'/.test(marketingIndexV031)&&/id="login-link-pt"/.test(marketingIndexV031)&&/id="login-link-en"/.test(marketingIndexV031));
+ok('Marketing page\'s Free plan "Start for free" buttons resolve to the sign-up page at runtime, same localhost-vs-hosted pattern as the header login link',/var signupHref = location\.protocol === 'file:' \? 'http:\/\/localhost:8081\/sign-up' : 'app\/sign-up'/.test(marketingIndexV031)&&/id="signup-link-pt"/.test(marketingIndexV031)&&/id="signup-link-en"/.test(marketingIndexV031));
 
 const ownerMigrationV032=src('supabase/migrations/20261216090000_v032_owner_support_access.sql');
 ok('v0.32 migration adds granted_by_owner on memberships and active_membership_id on profiles, so owner support sessions use real, taggable membership rows',/alter table public\.memberships add column if not exists granted_by_owner boolean not null default false/.test(ownerMigrationV032)&&/alter table public\.profiles add column if not exists active_membership_id uuid references public\.memberships\(id\) on delete set null/.test(ownerMigrationV032));
