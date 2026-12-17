@@ -1027,6 +1027,28 @@ Feature summary: five small but impactful bug fixes reported by the Product Owne
 - **Steps**: Click "Generate Work Report PDF" (web). Separately, enter a recipient e-mail and click "Send Work Report".
 - **Expected result**: Both the printed/PDF report opened in the browser and the e-mailed PDF attachment include a "Photos" section showing the attached photo(s) (compressed), in addition to the existing checklist/costs/total information.
 
+## v0.42 — Preventive maintenance: work order list refresh, duplicate-generation prevention, and real automatic generation/assignment
+
+Feature summary: three bugs/gaps reported for the Preventive Maintenance screen: (1) pressing "Generate work order now" generated the work order but the plan's list kept showing "No work orders generated yet"; (2) pressing it again while one was still open returned a raw untranslated English Postgres error; (3) active PM plans never generated anything automatically at all, because the scheduled Edge Function that does this was never actually invoked on a schedule anywhere — and even if it had been, the underlying function never attached a checklist or assigned a technician/vendor to the work orders it created.
+
+### PM-1 — Generating a work order now immediately shows it in the plan's list
+- **Pre-conditions**: Signed in as organization admin/manager, viewing Preventive Maintenance, a plan with no currently-open work order.
+- **Steps**: Press "Generate work order now" on that plan. Wait for it to navigate to the new Work Order, then go back to Preventive Maintenance and press "View work orders" on that same plan.
+- **Expected result**: The newly generated work order appears in the list immediately — it no longer shows "Ainda sem ordens de trabalho geradas." ("No work orders generated yet") after a successful generation.
+
+### PM-2 — Duplicate generation is prevented proactively, with a translated message
+- **Pre-conditions**: A plan that already has an open (not completed/cancelled) work order (e.g. right after PM-1).
+- **Steps**: Look at the same plan's card on the Preventive Maintenance screen, in both Portuguese and English device language.
+- **Expected result**: The "Generate work order now" / "Gerar ordem de trabalho agora" button is disabled, and a hint "Já existe uma ordem de trabalho aberta para este plano." (or "An open work order already exists for this plan." in English) is shown next to it — instead of only failing after pressing the button again. If somehow pressed anyway and the server rejects it, the error shown is the translated sentence, not the raw English Postgres message.
+
+### PM-3 — Active daily/weekly/etc. plans generate their work orders automatically, with a checklist and an assignment
+- **Pre-conditions**: An active preventive maintenance plan whose `next_due_at` has reached its generation window (e.g. a daily plan that is due today), with a checklist template attached to the plan and/or the asset.
+- **Steps**: Wait for the daily scheduled run (02:00 UTC, GitHub Actions → "Scheduled maintenance automation" workflow), or manually trigger it from the GitHub repo's Actions tab ("Run workflow" on that workflow). Afterwards, open the plan on the Preventive Maintenance screen and view its generated work order.
+- **Expected result**: A new work order appears for the plan (without anyone pressing "Generate work order now"), it contains the plan's/asset's checklist items (not an empty checklist), and it has already been assigned — either to an available technician (status becomes "Assigned") or, for externally-serviced equipment, to the configured vendor (a vendor request is created). The plan's "next due" date also advances to the next occurrence.
+
+**Operational note**: this relies on two GitHub Actions repository secrets — `EXPO_PUBLIC_SUPABASE_URL` (already configured) and `CRON_SECRET` (must match the Supabase project's `CRON_SECRET` Edge Function secret). If the scheduled workflow run shows an "Unauthorized" error, confirm the `CRON_SECRET` repository secret is set to the same value as `npx supabase secrets list` shows configured on the project.
+
+
 
 
 

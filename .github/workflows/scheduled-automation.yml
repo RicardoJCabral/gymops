@@ -1,0 +1,46 @@
+name: Scheduled maintenance automation
+
+# Daily cron trigger for the server-only scheduler Edge Functions (run-preventive-scheduler,
+# run-automation-scanner, run-notification-scheduler). These RPCs are service_role-only and were
+# previously never invoked by anything (see docs/V0.7.3_AUTOMATION_HOLD.md) — preventive maintenance
+# plans never generated their Work Orders automatically. Requires repository secrets
+# EXPO_PUBLIC_SUPABASE_URL (already used by ci.yml) and CRON_SECRET (must match the Supabase project's
+# CRON_SECRET Edge Function secret, set via `supabase secrets set CRON_SECRET=...`).
+on:
+  schedule:
+    - cron: '0 2 * * *' # 02:00 UTC daily
+  workflow_dispatch: {}
+
+jobs:
+  run-schedulers:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Generate due preventive maintenance work orders
+        run: |
+          curl --fail --silent --show-error -X POST \
+            "${EXPO_PUBLIC_SUPABASE_URL}/functions/v1/run-preventive-scheduler" \
+            -H "x-cron-secret: ${CRON_SECRET}" \
+            -H "Content-Type: application/json"
+        env:
+          EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+      - name: Scan automation rules
+        continue-on-error: true
+        run: |
+          curl --fail --silent --show-error -X POST \
+            "${EXPO_PUBLIC_SUPABASE_URL}/functions/v1/run-automation-scanner" \
+            -H "x-cron-secret: ${CRON_SECRET}" \
+            -H "Content-Type: application/json"
+        env:
+          EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+      - name: Scan due notifications
+        continue-on-error: true
+        run: |
+          curl --fail --silent --show-error -X POST \
+            "${EXPO_PUBLIC_SUPABASE_URL}/functions/v1/run-notification-scheduler" \
+            -H "x-cron-secret: ${CRON_SECRET}" \
+            -H "Content-Type: application/json"
+        env:
+          EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
