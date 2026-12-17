@@ -15,11 +15,12 @@ Deno.serve(async(req)=>{
     if(error)throw error;
     const vendorEmail=wo.assets?.external_vendor_email;
     if(!vendorEmail||!/^\S+@\S+\.\S+$/.test(vendorEmail))throw new Error('Invalid or missing vendor e-mail for this equipment');
+    const esc=(v:unknown)=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!));
     const rr=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:`Bearer ${key}`,'Content-Type':'application/json'},body:JSON.stringify({
       from:Deno.env.get('VENDOR_REQUEST_FROM_EMAIL')||'GymOps <onboarding@resend.dev>',
       to:[vendorEmail],
       subject:`Support request ${wo.work_order_number}: ${wo.title}`,
-      html:`<h2>GymOps support request</h2><p><b>${wo.work_order_number}</b> — ${wo.title}</p><p>Gym: ${wo.gyms?.name||'-'}<br/>Equipment: ${wo.assets?.name||'-'} (${wo.assets?.asset_code||'-'})<br/>Priority: ${wo.priority}</p><p>${wo.description||''}</p>`,
+      html:`<h2>GymOps support request</h2><p><b>${esc(wo.work_order_number)}</b> — ${esc(wo.title)}</p><p>Gym: ${esc(wo.gyms?.name||'-')}<br/>Equipment: ${esc(wo.assets?.name||'-')} (${esc(wo.assets?.asset_code||'-')})<br/>Priority: ${esc(wo.priority)}</p><p>${esc(wo.description||'')}</p>`,
     })});
     const ok=rr.ok;
     const errText=ok?null:await rr.text();

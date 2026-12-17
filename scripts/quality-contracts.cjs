@@ -655,4 +655,14 @@ ok('v0.42b team list shows each member\'s most-experienced category as a badge n
 const userDetailV42b=src('app/(app)/users/[id].tsx');
 ok('v0.42b opening a team member now shows their work history and most-experienced categories, not just an edit form',/getMemberWorkHistory\(id\)\.then\(setHistory\)/.test(userDetailV42b)&&/getMemberTopCategories\(id\)\.then\(setTopCategories\)/.test(userDetailV42b)&&/Most experienced category/.test(userDetailV42b)&&/Work history/.test(userDetailV42b));
 
+const securityHardeningV43=src('supabase/migrations/20261217120000_v043_security_hardening_execute_grants.sql');
+ok('v0.43 security audit: RPCs that were missing the "revoke all from public" step (leaving them callable by anon/unauthenticated clients at the grant level, even though each already rejects unauthorized callers internally) are hardened to authenticated-only, matching every other RPC in the codebase',/revoke all on function public\.archive_asset_safe\(uuid\) from public;/.test(securityHardeningV43)&&/revoke all on function public\.delete_pm_plan_safe\(uuid\) from public;/.test(securityHardeningV43)&&/revoke all on function public\.get_assignable_technicians\(uuid\) from public;/.test(securityHardeningV43)&&/revoke all on function public\.next_asset_code\(\) from public;/.test(securityHardeningV43));
+ok('v0.43 security audit: two RLS policies created without "to authenticated" (which defaults a policy\'s role list to PUBLIC, including anon) are restricted to authenticated',/alter policy sync_operations_select on public\.sync_operations to authenticated;/.test(securityHardeningV43)&&/alter policy work_order_photos_select on public\.work_order_photos to authenticated;/.test(securityHardeningV43));
+
+const vendorRequestEmail=src('supabase/functions/send-vendor-request-email/index.ts');
+ok('v0.43 security audit: the vendor-request e-mail HTML body escapes work order/asset/gym fields before interpolation, preventing HTML/script injection into e-mails sent to external vendor addresses',/const esc=\(v:unknown\)=>String\(v\?\?''\)\.replace/.test(vendorRequestEmail)&&/esc\(wo\.work_order_number\)/.test(vendorRequestEmail)&&/esc\(wo\.title\)/.test(vendorRequestEmail)&&/esc\(wo\.description/.test(vendorRequestEmail));
+
+const bucketLimitsV43=src('supabase/migrations/20261217130000_v043_storage_bucket_limits.sql');
+ok('v0.43 security audit: the work-order-photos storage bucket now enforces a file size limit and an image-only allow-list, matching the content types the app actually uploads, instead of accepting any file type/size from an authorized uploader',/file_size_limit\s*=\s*15728640/.test(bucketLimitsV43)&&/allowed_mime_types\s*=\s*array\['image\/jpeg','image\/png'\]/.test(bucketLimitsV43)&&/where id = 'work-order-photos'/.test(bucketLimitsV43));
+
 console.log(`\nQuality contracts: ${passes} passed, ${failures} failed.`);if(failures)process.exit(1);
