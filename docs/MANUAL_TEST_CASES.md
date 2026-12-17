@@ -993,6 +993,40 @@ Feature summary: the main dashboard's KPI cards (equipment, requests, work order
 - **Steps**: Open the technician dashboard.
 - **Expected result**: Looks exactly as before - no icons were added there, since this change only touches the admin/manager dashboard's KPI and quick-access tiles.
 
+## v0.41 — Public report priority translation, device-language detection, icon layout fix, checklist answer bug, and work report fixes
+
+Feature summary: five small but impactful bug fixes reported by the Product Owner in a single pass: (1) the public QR "Report a problem" page showed the English word "Priority" even in Portuguese; (2) anonymous visitors without an account always saw the page in Portuguese regardless of their device's language; (3) the v0.40 icon layout made quick-access link titles overflow outside their card; (4) tapping Yes/No on a technician checklist item never visibly highlighted the selected answer (even though it did save); (5) the Costs & Work Report total could show a larger number than what was actually saved/sent (e.g. "55" instead of the real "35"), and the Work Report did not include photos.
+
+### I18N-1 — "Priority" is translated on the public report page
+- **Pre-conditions**: A gym's public equipment QR code sticker, device set to Portuguese.
+- **Steps**: Scan the QR code (or open its link) → view the "Report a problem" form.
+- **Expected result**: The priority field label reads "Prioridade", not "Priority". With the device in any other language, it reads "Priority" in English.
+
+### I18N-2 — Anonymous QR report visitors see the page in their device's language
+- **Pre-conditions**: A gym's public equipment QR code sticker. No GymOps account/session on the device.
+- **Steps**: With the device/browser language set to Portuguese, scan the QR code. Repeat with the device/browser language set to English (or any non-Portuguese language).
+- **Expected result**: The report page renders fully in Portuguese when the device is Portuguese, and in English for any other device language — instead of always defaulting to Portuguese regardless of the visitor's device.
+
+### ICON-5 — Quick-access link titles no longer overflow their card
+- **Pre-conditions**: Signed in as an organization admin/manager, viewing the main Dashboard (continuation of v0.40's icon work).
+- **Steps**: Look at the "Quick access" link cards, especially ones with longer titles (e.g. "Maintenance checklists", "Notification rules").
+- **Expected result**: The title and "Open →" text stay fully inside their card, wrapping normally next to the icon - they no longer render outside/below the card's visible box.
+
+### CHK-9 — Checklist Yes/No buttons now visibly highlight the selected answer
+- **Pre-conditions**: Signed in as the assigned technician on an open (not completed/cancelled) Work Order with at least one checklist item.
+- **Steps**: Tap "Yes" on a checklist item, then tap "No" on another (or the same) item.
+- **Expected result**: Tapping "Yes" immediately turns that button's background green (selected); tapping "No" immediately turns that button's background red (selected) and un-highlights "Yes". Reloading the Work Order shows the same highlighted state as last answered (this previously saved correctly but never visually reflected the selection).
+
+### WR-1 — Costs & Work Report total matches what was actually saved/sent
+- **Pre-conditions**: A Work Order with one saved labor entry (e.g. 1h at €35/h = €35).
+- **Steps**: Without clicking "Add labor"/"Add material"/"Use part from stock" again, browse/select a part chip or type into the Hours/Minutes/Quantity/Unit cost fields, then look at the "Total" shown in the Costs & Work Report card.
+- **Expected result**: The displayed Total still shows €35.00 (matching the generated/sent Work Report), not a higher number that includes whatever is currently typed but not yet saved into the draft fields.
+
+### WR-2 — Work Report (print and e-mail) includes photos
+- **Pre-conditions**: A Work Order with at least one photo attached (Work Order detail → Photos → "Add photo").
+- **Steps**: Click "Generate Work Report PDF" (web). Separately, enter a recipient e-mail and click "Send Work Report".
+- **Expected result**: Both the printed/PDF report opened in the browser and the e-mailed PDF attachment include a "Photos" section showing the attached photo(s) (compressed), in addition to the existing checklist/costs/total information.
+
 
 
 

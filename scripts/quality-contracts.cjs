@@ -298,7 +298,11 @@ ok('Checklist template delete confirmation shows any error inline next to the Co
 
 const costPanelV261=src('src/components/work-order-cost-panel.tsx');
 ok('Materials and Use-part-from-inventory are merged into a single Parts & materials section covering both tracked-stock and free-text entry',/Parts & materials/.test(costPanelV261)&&!/Use part from inventory/.test(costPanelV261)&&/label=\{partId\?'Use part from stock':'Add material'\}/.test(costPanelV261));
-ok('WO cost panel total updates live from unsaved labor/material field values instead of only after pressing Add',/const persistedTotal=rows\.reduce\(\(a,c\)=>a\+Number\(c\.amount\),0\);const laborDraftCost=\(Number\(rate\)\|\|0\)\*\(\(\(Number\(hours\)\|\|0\)\*60\+\(Number\(mins\)\|\|0\)\)\/60\);const materialDraftCost=mat\.trim\(\)\?\(Number\(qty\)\|\|0\)\*\(Number\(unit\)\|\|0\):0;const total=persistedTotal\+laborDraftCost\+materialDraftCost;/.test(costPanelV261));
+// Superseded by v0.41 (see below): the v0.26.1 live-preview total silently added whatever was
+// currently typed into the labor/material draft fields (e.g. a browsed-but-not-yet-added part) on
+// top of the persisted total, which is exactly how a user could see "55" in the Costs & Work Report
+// total when only a single "35" labor entry had actually been saved (the real total, matching the
+// printed/emailed Work Report). The total now reflects only saved/persisted cost rows.
 
 const v014ServiceV262=src('src/services/v014-service.ts');
 ok('Notice type and listNotifications expose entity_type/entity_id so the inbox can deep-link to the related record',/entity_type:string\|null;entity_id:string\|null/.test(v014ServiceV262)&&/entity_type,entity_id/.test(v014ServiceV262));
@@ -595,5 +599,31 @@ ok('v0.40 quick-access menu links render an icon box next to the title',/<View s
 
 const uiV40=src('src/components/ui.tsx');
 ok('v0.40 Metric component accepts an optional decorative icon, rendered in a tone-colored rounded badge above the value, without changing behavior for existing callers that omit it',/icon\?:ReactNode/.test(uiV40)&&/\{icon\?<View style=\{\[s\.metricIconWrap,\{backgroundColor:toneSoft\}\]\}>\{icon\}<\/View>:null\}/.test(uiV40));
+
+const priorityStepperV41=src('src/components/priority-stepper.tsx');
+ok('v0.41 PriorityStepper label is translatable instead of a hardcoded English "Priority" string',/label='Priority'/.test(priorityStepperV41)&&/label\?:string/.test(priorityStepperV41)&&/<Text style=\{s\.label\}>\{label\}<\/Text>/.test(priorityStepperV41));
+const reportTokenV41=src('app/report/[token].tsx');
+ok('v0.41 public QR report page passes a Portuguese/English PriorityStepper label matching the page language',/<PriorityStepper value=\{priority\} onChange=\{setPriority\} label=\{pt\?'Prioridade':'Priority'\}\/>/.test(reportTokenV41));
+
+const languageServiceV41=src('src/services/language-service.ts');
+ok('v0.41 anonymous visitors (no profile to read a saved preference from) get the catalog language matching their device/browser locale instead of being hardcoded to pt-PT',/export function detectDeviceLanguage\(\):Language/.test(languageServiceV41)&&/if\(!user\)return detectDeviceLanguage\(\);/.test(languageServiceV41)&&!/if\(!user\)return 'pt-PT' as Language;/.test(languageServiceV41));
+
+const adminDashboardV41=src('src/components/admin-dashboard.tsx');
+ok('v0.41 quick-access link title/arrow column uses a dedicated minWidth:0 flex style instead of reusing the metrics-grid minWidth:210 style, fixing text overflowing out of the link card after icons were added',/<View style=\{s\.linkText\}><Text style=\{s\.linkTitle\}>\{l\.title\}<\/Text>/.test(adminDashboardV41)&&/linkText:\{flex:1,minWidth:0\}/.test(adminDashboardV41));
+
+const woDetailV41=src('app/(app)/work-orders/[id].tsx');
+ok('v0.41 checklist Yes/No answers are saved as a plain boolean instead of a wrapped {value:v} object, so the Yes/No selected-highlight (and the Work Report tick/cross) actually reflect the saved answer',/await saveChecklistItem\(id,x\.item_id,v\)/.test(woDetailV41)&&/enqueueOperation\('checklist_item',\{workOrderId:id,itemId:x\.item_id,value:v\},id\)/.test(woDetailV41)&&!/saveChecklistItem\(id,x\.item_id,\{value:v\}\)/.test(woDetailV41));
+
+const checklistBoolFixMigration=src('supabase/migrations/20261217090000_v041_fix_checklist_answer_bool_storage.sql');
+ok('v0.41 migration repairs historical checklist_results rows that were stored wrapped as {"value":true/false} instead of a plain boolean',/update public\.checklist_results/.test(checklistBoolFixMigration)&&/set result_value=result_value->'value'/.test(checklistBoolFixMigration)&&/where jsonb_typeof\(result_value\)='object' and result_value \? 'value'/.test(checklistBoolFixMigration));
+
+const costPanelV41=src('src/components/work-order-cost-panel.tsx');
+ok('v0.41 Costs & Work Report total reflects only saved/persisted cost rows, matching the generated Work Report, instead of also adding whatever is currently (unsaved) typed into the labor/material input fields',/const total=rows\.reduce\(\(a,c\)=>a\+Number\(c\.amount\),0\);/.test(costPanelV41)&&!/laborDraftCost/.test(costPanelV41)&&!/materialDraftCost/.test(costPanelV41));
+
+const workReportServiceV41=src('src/services/work-report-service.ts');
+ok('v0.41 Work Report (print/PDF) includes the work order\'s compressed photos',/getWorkOrderPhotos,getPhotoSignedUrl \} from '@\/services\/photo-service';/.test(workReportServiceV41)&&/photoRows=await Promise\.all\(photoRows\.map/.test(workReportServiceV41)===false&&/const photos=\(await Promise\.all\(photoRows\.map\(async p=>\(\{id:p\.id,caption:p\.caption,url:await getPhotoSignedUrl\(p\.storage_path\)\.catch\(\(\)=>null\)\}\)\)\)\)\.filter\(p=>p\.url\)/.test(workReportServiceV41)&&/const photosHtml=r\.photos\.length\?`<h3>Photos<\/h3><div class="photos">/.test(workReportServiceV41));
+
+const sendWorkReportFnV41=src('supabase/functions/send-work-report/index.ts');
+ok('v0.41 emailed Work Report PDF embeds the work order\'s compressed photos (downloaded from the private work-order-photos bucket and drawn into the PDF)',/const\{data:photoRows\}=await db\.from\('work_order_photos'\)\.select\('storage_path,caption'\)\.eq\('work_order_id',workOrderId\);/.test(sendWorkReportFnV41)&&/await db\.storage\.from\('work-order-photos'\)\.download\(p\.storage_path\)/.test(sendWorkReportFnV41)&&/isPng\?await pdf\.embedPng\(bytes\):await pdf\.embedJpg\(bytes\)/.test(sendWorkReportFnV41));
 
 console.log(`\nQuality contracts: ${passes} passed, ${failures} failed.`);if(failures)process.exit(1);
