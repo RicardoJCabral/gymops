@@ -585,4 +585,15 @@ ok('Catalog has an EN/PT subscriptionDeactivated message telling the user to con
 const ownerScreenV39=src('app/(app)/owner/index.tsx');
 ok('Owner screen delete-confirmation copy describes immediate member deactivation instead of the old "only possible with zero members/data" wording',/desativado de imediato|deactivates access for every member/.test(ownerScreenV39)&&!/S(o|\u00f3) (e|\u00e9) poss(i|\u00edv)el eliminar se n(a|\u00e3)o tiver membros/.test(ownerScreenV39));
 
+const dashboardIconsV40=src('src/components/dashboard-icons.tsx');
+ok('v0.40 adds a decorative icon for every dashboard tile id (KPI metric cards and quick-access menu links) so navigation is more intuitive',/export const DASHBOARD_TILE_ICONS: Record<DashboardTileId, ComponentType<IconProps>> = \{/.test(dashboardIconsV40)&&['m_active_equipment','m_out_of_service','m_open_requests','m_active_wo','m_overdue_wo','m_maintenance_cost','m_preventive_compliance','m_downtime','l_equipment','l_preventive','l_requests','l_work_orders','l_parts','l_tech_schedule','l_team','l_checklists','l_notifications_inbox','l_notification_rules','l_sla','l_reports','l_gym_comparison','l_maintenance_risk','l_automation'].every(id=>new RegExp(`${id}: [A-Za-z]+,`).test(dashboardIconsV40)));
+ok('v0.40 TileIcon is marked decorative/hidden from screen readers (the tile label already conveys the meaning)',/accessible=\{false\} importantForAccessibility="no-hide-descendants"/.test(dashboardIconsV40));
+
+const adminDashboardV40=src('src/components/admin-dashboard.tsx');
+ok('v0.40 dashboard KPI metric cards render their matching TileIcon',/import\{TileIcon\}from '@\/components\/dashboard-icons';/.test(adminDashboardV40)&&/icon=\{<TileIcon id=\{m\.id\} size=\{20\} color=\{m\.warn\?colors\.warning:colors\.brand\}\/>\}/.test(adminDashboardV40));
+ok('v0.40 quick-access menu links render an icon box next to the title',/<View style=\{s\.linkIconWrap\}><TileIcon id=\{l\.id\} size=\{22\} color=\{colors\.brandDark\}\/><\/View>/.test(adminDashboardV40)&&/linkIconWrap:\{width:44,height:44,borderRadius:radii\.sm,backgroundColor:colors\.brandSoft,alignItems:'center',justifyContent:'center'\}/.test(adminDashboardV40));
+
+const uiV40=src('src/components/ui.tsx');
+ok('v0.40 Metric component accepts an optional decorative icon, rendered in a tone-colored rounded badge above the value, without changing behavior for existing callers that omit it',/icon\?:ReactNode/.test(uiV40)&&/\{icon\?<View style=\{\[s\.metricIconWrap,\{backgroundColor:toneSoft\}\]\}>\{icon\}<\/View>:null\}/.test(uiV40));
+
 console.log(`\nQuality contracts: ${passes} passed, ${failures} failed.`);if(failures)process.exit(1);

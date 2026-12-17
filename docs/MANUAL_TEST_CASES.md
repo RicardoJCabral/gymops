@@ -970,6 +970,29 @@ Feature summary: v0.37's "Delete organization" refused to run unless the organiz
 - **Steps**: Owner area → "Deleted organizations" → "Restore" on that organization → have the affected member try signing in again.
 - **Expected result**: The member signs in normally and lands on their dashboard exactly as before deletion - no data was lost, no re-invitation is needed.
 
+## v0.40 — Icons on the main dashboard for more intuitive navigation
+
+Feature summary: the main dashboard's KPI cards (equipment, requests, work orders, etc.) and the "Quick access" menu below them were plain text/numbers with no visual cues. Every tile now shows a small, consistent line icon (wrench for equipment, calendar for preventive maintenance, bell for notifications, etc.) to make the different sections easier to recognize and navigate at a glance.
+
+### ICON-1 — KPI metric cards show a tone-colored icon above the value
+- **Pre-conditions**: Signed in as an organization admin/manager, viewing the main Dashboard.
+- **Steps**: Look at each KPI card at the top of the dashboard (Active equipment, Open requests, Active work orders, etc.).
+- **Expected result**: Each card shows a small icon in a rounded colored badge above the number - green for normal cards, orange/red for cards currently in a "warning" state (e.g. out-of-service equipment, overdue work orders), matching that card's existing color.
+
+### ICON-2 — Quick access menu links show an icon next to their title
+- **Steps**: Scroll to the "Quick access" section below the KPI cards and rankings.
+- **Expected result**: Every link card (Equipment, Preventive, Requests, Work orders, Parts & Inventory, Technician schedule, Team, Checklists, My notifications, Notification rules, SLA targets, Costs & reports, and - depending on role/plan - Gym comparison, Equipment to watch, Automation engine) shows a distinct icon in a small rounded box to the left of its title, making the different destinations easier to tell apart at a glance.
+
+### ICON-3 — Icons do not interfere with reordering or tapping
+- **Pre-conditions**: Continue from ICON-1/ICON-2.
+- **Steps**: Tap "Customize" → use the ▲/▼ buttons to reorder a metric and a quick-access link → tap "Done" → tap a quick-access link to navigate.
+- **Expected result**: Reordering still works exactly as before (icons move together with their card/link). Tapping a card/link (outside customize mode) still navigates to the right screen.
+
+### ICON-4 — Technician's own dashboard is unaffected
+- **Pre-conditions**: Signed in as a technician (sees a different, simpler dashboard).
+- **Steps**: Open the technician dashboard.
+- **Expected result**: Looks exactly as before - no icons were added there, since this change only touches the admin/manager dashboard's KPI and quick-access tiles.
+
 
 
 
