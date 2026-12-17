@@ -643,4 +643,16 @@ ok('v0.42 run_preventive_scheduler remains service_role-only (still cannot be in
 const schedulerWorkflow=src('.github/workflows/scheduled-automation.yml');
 ok('v0.42 a daily GitHub Actions cron workflow now actually invokes the preventive/automation/notification scheduler Edge Functions (previously fully implemented but never triggered by anything, per docs/V0.7.3_AUTOMATION_HOLD.md)',/cron: '0 2 \* \* \*'/.test(schedulerWorkflow)&&/run-preventive-scheduler/.test(schedulerWorkflow)&&/run-automation-scanner/.test(schedulerWorkflow)&&/run-notification-scheduler/.test(schedulerWorkflow)&&/x-cron-secret: \$\{CRON_SECRET\}/.test(schedulerWorkflow));
 
+const teamHistoryMigration=src('supabase/migrations/20261217110000_v042b_team_member_work_history_and_experience.sql');
+ok('v0.42b new RPCs expose a team member\'s work history and most-experienced equipment categories, authorized the same way as other admin-only membership RPCs',/create or replace function public\.get_member_work_history\(target_membership uuid\)/.test(teamHistoryMigration)&&/create or replace function public\.get_member_top_categories\(target_membership uuid\)/.test(teamHistoryMigration)&&/create or replace function public\.get_team_top_categories\(\)/.test(teamHistoryMigration)&&/public\.has_org_role\(mem\.organization_id,array\['organization_admin','maintenance_manager'\]::public\.membership_role\[\]\)/.test(teamHistoryMigration));
+
+const userServiceV42b=src('src/services/user-service.ts');
+ok('v0.42b client service exposes member work history and top-category lookups (per-member and team-wide)',/export async function getMemberWorkHistory\(membershipId:string\)/.test(userServiceV42b)&&/export async function getMemberTopCategories\(membershipId:string\)/.test(userServiceV42b)&&/export async function getTeamTopCategories\(\)/.test(userServiceV42b));
+
+const usersIndexV42b=src('app/(app)/users/index.tsx');
+ok('v0.42b team list shows each member\'s most-experienced category as a badge next to their role, per the user request to surface it "junto ao membro"',/getTeamTopCategories/.test(usersIndexV42b)&&/topCategory\[m\.user_id\]\?<Badge text=\{`\$\{pt\?'Mais experiente':'Most experienced'\}: \$\{topCategory\[m\.user_id\]\.category\} \(\$\{topCategory\[m\.user_id\]\.count\}\)`\}/.test(usersIndexV42b));
+
+const userDetailV42b=src('app/(app)/users/[id].tsx');
+ok('v0.42b opening a team member now shows their work history and most-experienced categories, not just an edit form',/getMemberWorkHistory\(id\)\.then\(setHistory\)/.test(userDetailV42b)&&/getMemberTopCategories\(id\)\.then\(setTopCategories\)/.test(userDetailV42b)&&/Most experienced category/.test(userDetailV42b)&&/Work history/.test(userDetailV42b));
+
 console.log(`\nQuality contracts: ${passes} passed, ${failures} failed.`);if(failures)process.exit(1);

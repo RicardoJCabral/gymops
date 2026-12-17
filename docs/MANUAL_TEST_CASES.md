@@ -1048,6 +1048,26 @@ Feature summary: three bugs/gaps reported for the Preventive Maintenance screen:
 
 **Operational note**: this relies on two GitHub Actions repository secrets — `EXPO_PUBLIC_SUPABASE_URL` (already configured) and `CRON_SECRET` (must match the Supabase project's `CRON_SECRET` Edge Function secret). If the scheduled workflow run shows an "Unauthorized" error, confirm the `CRON_SECRET` repository secret is set to the same value as `npx supabase secrets list` shows configured on the project.
 
+## v0.42b — Team member details: work history and most-experienced category
+
+Feature summary: opening a team member from Team & access now shows their recent work history and the equipment categories they have the most completed, assigned experience in — not just an edit form. The team list itself also shows a compact "Most experienced" badge next to each member who has at least one completed assignment, so a manager can tell at a glance who to route a given job to.
+
+### TM-1 — Team list shows a top-category badge
+- **Pre-conditions**: Signed in as organization admin/manager. At least one technician has completed work orders they were assigned to, against assets with a `category` set.
+- **Steps**: Go to Team & access.
+- **Expected result**: Members who have completed assignments show a badge such as "Most experienced: HVAC (4)" / "Mais experiente: HVAC (4)" next to their role badge. Members with no completed history show no such badge.
+
+### TM-2 — Member details show most-experienced categories and work history
+- **Pre-conditions**: Same as TM-1.
+- **Steps**: Press "Edit user" on a technician with completed work order history.
+- **Expected result**: A new card above the edit form shows "Most experienced category" / "Categoria com maior experiência" as badges ordered by completed count, and "Work history" / "Histórico de trabalhos" listing up to the member's 30 most recent assigned work orders (number, title, asset, category, status, date).
+
+### TM-3 — Empty states for members without history
+- **Pre-conditions**: A technician/manager with no work order assignments yet (e.g. a newly invited member).
+- **Steps**: Open that member's edit screen.
+- **Expected result**: "No completed work orders yet." / "Sem ordens de trabalho concluídas ainda." and "No work orders assigned yet." / "Sem ordens de trabalho atribuídas ainda." are shown instead of empty lists, and no top-category badge appears for this member in the team list.
+
+
 
 
 

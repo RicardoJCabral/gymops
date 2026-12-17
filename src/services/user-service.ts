@@ -9,3 +9,9 @@ export async function inviteUser(input:{email:string;fullName:string;role:Role;o
 export async function setTemporaryPassword(membershipId:string,password:string){const{data,error}=await supabase.functions.invoke('set-temporary-password',{body:{membershipId,password}});if(error){let detail:any=null;try{detail=await error.context?.json?.()}catch{};throw new Error(detail?.error||error.message||'Unable to set temporary password')}if(data?.error)throw new Error(data.error);return data as {ok:true;email:string}}
 export async function getMembershipGyms(membershipId:string){const{data,error}=await supabase.rpc('get_membership_gyms',{target_membership:membershipId});if(error)throw error;return(data??[]) as string[]}
 export async function setMembershipGyms(membershipId:string,gymIds:string[]){const{error}=await supabase.rpc('set_membership_gyms',{target_membership:membershipId,gym_ids:gymIds});if(error)throw error}
+export type MemberWorkHistoryRow={work_order_id:string;work_order_number:string;title:string;status:string;asset_name:string;category:string;due_at:string|null;completed_at:string|null;created_at:string};
+export async function getMemberWorkHistory(membershipId:string){const{data,error}=await supabase.rpc('get_member_work_history',{target_membership:membershipId});if(error)throw error;return(data??[]) as MemberWorkHistoryRow[]}
+export type MemberTopCategory={category:string;completed_count:number};
+export async function getMemberTopCategories(membershipId:string){const{data,error}=await supabase.rpc('get_member_top_categories',{target_membership:membershipId});if(error)throw error;return(data??[]) as MemberTopCategory[]}
+export type TeamTopCategoryRow={user_id:string;category:string;completed_count:number};
+export async function getTeamTopCategories(){const{data,error}=await supabase.rpc('get_team_top_categories');if(error)throw error;return(data??[]) as TeamTopCategoryRow[]}
